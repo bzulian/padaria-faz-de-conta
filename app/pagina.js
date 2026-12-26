@@ -1,13 +1,15 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, horasDeRetirada, jaPassou, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
+const folha = document.querySelector('#folha');
+const imprimir = document.querySelector('#imprimir');
 let pedido = {};
 
 // A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
@@ -40,6 +42,19 @@ function desenharPedido() {
   const quantos = contar(pedido);
   itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
   total.textContent = formatarPreco(somar(pedido, cardapio));
+  folha.replaceChildren(...listar(pedido, cardapio).map(desenharLinhaDaFolha));
+  imprimir.hidden = quantos === 0;
+}
+
+// Só aparece no papel: a folha de estilo a esconde na tela.
+function desenharLinhaDaFolha({ nome, quantidade, centavos }) {
+  const linha = document.createElement('li');
+  const oQue = document.createElement('span');
+  oQue.textContent = `${quantidade} × ${nome}`;
+  const preco = document.createElement('span');
+  preco.textContent = formatarPreco(centavos);
+  linha.append(oQue, preco);
+  return linha;
 }
 
 function desenharItem(item) {
@@ -112,6 +127,7 @@ filtro.addEventListener('change', trocarEscolha);
 ordem.addEventListener('change', trocarEscolha);
 desenharLista();
 desenharPedido();
+imprimir.addEventListener('click', () => window.print());
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
   hora.value = '';

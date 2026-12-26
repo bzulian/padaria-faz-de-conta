@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, horasDeRetirada, jaPassou, somar } from '../app/pedido.js';
+import { adicionar, contar, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -16,6 +16,15 @@ test('soma o pedido em centavos', () => {
   pedido = adicionar(pedido, cardapio, 'cafe');
   assert.equal(contar(pedido), 3);
   assert.equal(somar(pedido, cardapio), 715);
+});
+
+test('lista o pedido para o papel, com o preço de cada linha', () => {
+  const pedido = { cafe: 1, pao: 2 };
+  assert.deepEqual(listar(pedido, cardapio), [
+    { nome: 'Café', quantidade: 1, centavos: 475 },
+    { nome: 'Pão', quantidade: 2, centavos: 240 },
+  ]);
+  assert.deepEqual(listar({}, cardapio), []);
 });
 
 test('recusa mais do que resta e o que acabou', () => {

@@ -30,5 +30,18 @@ li button:hover { background: color-mix(in srgb, var(--crosta) 9%, transparent);
 .pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
 footer { color: var(--suave); font-size: .875rem; text-align: center; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
+#folha { display: none; }
+/* No papel, com algo no pedido, sai só o pedido. Sem pedido, sai a página, como antes. */
+@media print {
+  :root { color-scheme: light; }
+  main:has(#folha > li) {
+    min-height: 0;
+    #lista, .escolhas, [role=status], button, select, #itens { display: none; }
+    #folha { display: block; }
+    #folha li { display: flex; justify-content: space-between; gap: .75rem; padding: .55rem .9rem; break-inside: avoid; }
+    .pedido { position: static; margin-top: 0; justify-content: space-between; }
+    .pedido::before { content: 'Total'; }
+  }
+}
 /* Horário: das 6h às 11h. */
 /* Da padaria. */

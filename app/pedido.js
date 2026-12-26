@@ -10,6 +10,14 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
+export function listar(pedido, cardapio) {
+  return Object.entries(pedido).map(([id, quantidade]) => {
+    const { nome, centavos } = procurar(cardapio, id);
+    return { nome, quantidade, centavos: centavos * quantidade };
+  });
+}
+
 export function somar(pedido, cardapio) {
   return Object.entries(pedido).reduce(
     (total, [id, quantidade]) => total + procurar(cardapio, id).centavos * quantidade,
