@@ -5,12 +5,16 @@ export function formatarPreco(centavos) {
   return 'R$ ' + String(centavos / 100).replace('.', ',');
 }
 
-// Só o que ainda tem no balcão, na mesma ordem.
-export function soOQueTem(cardapio) {
-  return cardapio.filter((item) => item.restam > 0);
+export function acabou(item) {
+  return item.restam === 0;
 }
 
-// Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, para a página dizer que volta amanhã.
+// O que acabou vai para o fim; dentro de cada parte, a ordem continua a mesma.
+export function acabouNoFim(cardapio) {
+  return [...cardapio.filter((item) => !acabou(item)), ...cardapio.filter(acabou)];
+}
+
+// Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, porque aparece no fim da lista.
 export function tipos(cardapio) {
   return [...new Set(cardapio.map((item) => item.tipo))];
 }

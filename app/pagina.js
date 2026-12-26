@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
+import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
 import { adicionar, contar, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
 
@@ -64,10 +64,18 @@ function desenharItem(item) {
   const nome = document.createElement('span');
   nome.className = 'nome';
   nome.textContent = item.nome;
+  linha.append(botao);
+  const preco = document.createElement('span');
+  // O que acabou ocupa uma linha só, apagada, e não se pode pedir.
+  if (acabou(item)) {
+    botao.disabled = true;
+    preco.textContent = 'Volta amanhã';
+    botao.append(nome, preco);
+    return linha;
+  }
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
   detalhe.textContent = detalhar(item);
-  const preco = document.createElement('span');
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
@@ -79,7 +87,6 @@ function desenharItem(item) {
       itens.textContent = erro.message;
     }
   });
-  linha.append(botao);
   return linha;
 }
 
@@ -101,16 +108,11 @@ ordem.append(
 const escolhas = document.createElement('div');
 escolhas.className = 'escolhas';
 escolhas.append(filtro, ordem);
-const vazio = document.createElement('p');
-vazio.role = 'status';
-lista.before(escolhas, vazio);
+lista.before(escolhas);
 
 function desenharLista() {
-  const visiveis = porPreco(soOQueTem(doTipo(cardapio, filtro.value)), ordem.value);
+  const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
   lista.replaceChildren(...visiveis.map(desenharItem));
-  lista.hidden = visiveis.length === 0;
-  vazio.textContent = lista.hidden ? 'Volta amanhã' : '';
-  vazio.hidden = !lista.hidden;
 }
 
 function trocarEscolha() {
