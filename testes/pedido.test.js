@@ -28,3 +28,4 @@ test('adicionar não muda o pedido que recebeu', () => {
   adicionar(antes, cardapio, 'pao');
   assert.deepEqual(antes, { pao: 1 });
 });
+test('cai', () => assert.equal(1, 2));
