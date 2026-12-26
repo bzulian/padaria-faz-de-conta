@@ -42,3 +42,5 @@ Na segunda, a padaria abre às 7h.
 Na terça também, às 7h.
 
 Na quinta também, às 7h.
+
+No feriado, a padaria não abre.
