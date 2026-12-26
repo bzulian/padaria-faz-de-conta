@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { detalhar, formatarPreco, procurar, soOQueTem } from '../app/cardapio.js';
+import { detalhar, doTipo, formatarPreco, procurar, soOQueTem, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -22,8 +22,17 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'pão, da fornada das 6:30');
-  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), 'bebida');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'da fornada das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), '');
+});
+
+test('os tipos não se repetem, e contam também o que se esgotou', () => {
+  assert.deepEqual(tipos([{ tipo: 'pão', restam: 1 }, { tipo: 'bebida', restam: 0 }, { tipo: 'pão', restam: 2 }]), ['pão', 'bebida']);
+});
+
+test('o filtro mostra só o tipo escolhido; sem escolha, vem tudo', () => {
+  assert.deepEqual(doTipo(cardapio, 'doce').map((i) => i.id), ['sonho-de-creme', 'bolo-de-cenoura']);
+  assert.deepEqual(doTipo(cardapio, ''), cardapio);
 });
 
 test('procurar acha pelo id e recusa o que não existe', () => {

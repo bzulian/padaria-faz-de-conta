@@ -10,9 +10,19 @@ export function soOQueTem(cardapio) {
   return cardapio.filter((item) => item.restam > 0);
 }
 
+// Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, para a página dizer que volta amanhã.
+export function tipos(cardapio) {
+  return [...new Set(cardapio.map((item) => item.tipo))];
+}
+
+// Sem tipo escolhido, vem tudo.
+export function doTipo(cardapio, tipo) {
+  return tipo ? cardapio.filter((item) => item.tipo === tipo) : cardapio;
+}
+
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item) {
-  return item.fornada ? `${item.tipo}, da fornada das ${item.fornada}` : item.tipo;
+  return item.fornada ? `da fornada das ${item.fornada}` : '';
 }
 
 export function procurar(cardapio, id) {

@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros dois arquivos.
-import { detalhar, formatarPreco, soOQueTem } from './cardapio.js';
+import { detalhar, doTipo, formatarPreco, soOQueTem, tipos } from './cardapio.js';
 import { adicionar, contar, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -40,7 +40,27 @@ function desenharItem(item) {
   return linha;
 }
 
-lista.replaceChildren(...soOQueTem(cardapio).map(desenharItem));
+const filtro = document.createElement('select');
+filtro.id = 'tipo';
+filtro.ariaLabel = 'Mostrar por tipo';
+filtro.append(
+  new Option('Tudo', ''),
+  ...tipos(cardapio).map((tipo) => new Option(tipo[0].toUpperCase() + tipo.slice(1), tipo)),
+);
+const vazio = document.createElement('p');
+vazio.role = 'status';
+lista.before(filtro, vazio);
+
+function desenharLista() {
+  const visiveis = soOQueTem(doTipo(cardapio, filtro.value));
+  lista.replaceChildren(...visiveis.map(desenharItem));
+  lista.hidden = visiveis.length === 0;
+  vazio.textContent = lista.hidden ? 'Volta amanhã' : '';
+  vazio.hidden = !lista.hidden;
+}
+
+filtro.addEventListener('change', desenharLista);
+desenharLista();
 desenharPedido();
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
