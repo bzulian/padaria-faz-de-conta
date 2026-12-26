@@ -42,6 +42,12 @@ export function horasDeRetirada({ das, ate, minutos }) {
   return horas;
 }
 
+// O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
+export function dizerHorario({ das, ate }) {
+  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
+  return `das ${abre} às ${fecha}`;
+}
+
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
 export function dizerPedidos({ pedidos }, hora) {
   const quantos = pedidos[hora] ?? 0;

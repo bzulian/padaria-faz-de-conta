@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -11,6 +11,7 @@ const itens = document.querySelector('#itens');
 const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
 let pedido = {};
+document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
 
 // A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
 const hora = document.createElement('select');
