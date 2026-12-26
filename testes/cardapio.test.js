@@ -43,6 +43,13 @@ test('a ordem por preço vai do mais barato ao mais caro e o contrário, sem mex
   assert.deepEqual(ids(''), ['medio', 'caro', 'barato']);
 });
 
+test('no mesmo preço, vale o nome de A a Z, com acento, nos dois sentidos', () => {
+  const balcao = [{ nome: 'Rosca', centavos: 500 }, { nome: 'Torta', centavos: 900 }, { nome: 'Éclair', centavos: 500 }, { nome: 'Cuca', centavos: 500 }];
+  const nomes = (ordem) => porPreco(balcao, ordem).map((i) => i.nome);
+  assert.deepEqual(nomes('barato'), ['Cuca', 'Éclair', 'Rosca', 'Torta']);
+  assert.deepEqual(nomes('caro'), ['Torta', 'Cuca', 'Éclair', 'Rosca']);
+});
+
 test('procurar acha pelo id e recusa o que não existe', () => {
   assert.equal(procurar(cardapio, 'broa-de-milho').nome, 'Broa de milho');
   assert.throws(() => procurar(cardapio, 'pizza'), /Não existe no cardápio/);

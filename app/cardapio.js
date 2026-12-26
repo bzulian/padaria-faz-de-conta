@@ -21,10 +21,11 @@ export function doTipo(cardapio, tipo) {
 }
 
 // `ordem` é 'barato' ou 'caro', e diz quem vem primeiro. Sem ordem escolhida, fica a ordem da padaria.
+// No mesmo preço, vale o nome, de A a Z, nos dois sentidos.
 export function porPreco(cardapio, ordem) {
   if (!ordem) return cardapio;
   const sentido = ordem === 'caro' ? -1 : 1;
-  return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos));
+  return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
