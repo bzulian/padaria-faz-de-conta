@@ -1,6 +1,8 @@
 name: Testes
 on:
   pull_request:
+    # `edited`: mudar o título ou a descrição também refaz a conferência do número.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 permissions:

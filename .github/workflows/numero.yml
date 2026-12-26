@@ -1,0 +1,29 @@
+name: Número do trabalho
+# Roda depois dos testes, sempre com a versão que está no branch principal: um pull request não muda a própria conferência.
+on:
+  workflow_run:
+    workflows: [Testes]
+    types: [completed]
+permissions: {}
+jobs:
+  conferir:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    concurrency:
+      group: numero-${{ github.event.workflow_run.head_branch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node .github/numero/rodar.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          ENDERECO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

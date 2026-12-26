@@ -21,9 +21,9 @@ Qualquer pessoa lê o código, os branches, os commits, os pull requests e os co
 Toda conversa trabalha com um número da lista de trabalhos, no formato `T-AAAAMMDD-N`. As instruções do projeto dizem qual é a lista e como se pega um número.
 
 - **Antes de mudar qualquer arquivo**, tenha o número. Sem número, pegue um. Se a lista não responder, siga o que as instruções do projeto dizem para esse caso.
-- **Branch:** o nome traz o número, como `claude/T-AAAAMMDD-N-assunto-curto`. Se o branch da conversa já nasceu com ele, use esse mesmo.
+- **Branch:** `T-AAAAMMDD-N-apelido`. Se o trabalho já nasceu dentro de um ramo, `R-AAAAMMDD-N/T-AAAAMMDD-N-apelido`. A conversa troca o nome do branch assim que tem o número. Nunca crie um branch só com o código do ramo.
 - **Commit:** a mensagem termina com o número.
-- **Pull request:** um por trabalho, com o número no título e na linha `Trabalho:` do modelo. Se a junção termina o trabalho, ponha também a linha `Fecha T-AAAAMMDD-N`.
+- **Pull request:** um por trabalho, com o número no título e na linha `Trabalho:` do modelo. Se o trabalho está num ramo, o código `R-AAAAMMDD-N` também vai no título. Se a junção termina o trabalho, ponha também a linha `Fecha T-AAAAMMDD-N`. Pull request nunca fecha um ramo.
 - Número não se inventa nem se copia de outra conversa.
 
 ## Regras do código
