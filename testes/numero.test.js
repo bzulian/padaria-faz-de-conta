@@ -10,8 +10,8 @@ const T = 'T-20300101-7';
 const R = 'R-20300101-1';
 const REPOSITORIO = 'alguem/padaria';
 
-function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, dizSeFecha, repositorio = REPOSITORIO } = {}) {
-  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa', dizSeFecha && 'diz se fecha'].filter(Boolean);
+function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, dizSeFecha, leitura, repositorio = REPOSITORIO } = {}) {
+  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa', dizSeFecha && 'diz se fecha', leitura].filter(Boolean);
   const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extras.join(', ') || '-'].join('\n');
   const assinatura = sign(null, Buffer.from(texto), par.privateKey).toString('base64url');
   return `Trabalho: ${[numero, ramo, nome, ...extras, assinatura].filter(Boolean).join(' · ')}`;
@@ -153,4 +153,15 @@ test('a recusa de dois trabalhos num pull request só manda separar, e cabe no q
   assert.match(dito({ descricao: `${linha()}\nFecha ${outro}` }), /um pull request por trabalho: abra outro para T-20300101-9, com o branch e a linha dele/);
   assert.match(dito({ descricao: linha(), titulo: `Limpar (${T}, ${outro})` }), /abra outro para T-20300101-9, com o branch e a linha dele/);
   assert.match(dito({ descricao: `${linha()}\nFecha ${R}` }), /tire «Fecha R-\d+-\d+» e abra outro para cada trabalho, com o branch e a linha dele$/);
+});
+
+test('o trabalho crítico só junta o código que outra conversa leu', () => {
+  const descricao = (leitura) => `${linha({ leitura })}\nFecha ${T}`;
+  assert.deepEqual(regras({ descricao: descricao('crítico, sem leitura') }), ['critico_sem_leitura']);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111'), cabeca: 'aaa1111bcd' }), []);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111'), cabeca: 'bbb2222bcd' }), ['mudou_depois_da_leitura']);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111') }), ['mudou_depois_da_leitura']);
+  // Tirar a marca, ou trocar o código lido, estraga a assinatura.
+  assert.deepEqual(regras({ descricao: descricao('crítico, sem leitura').replace(' · crítico, sem leitura', '') }), ['assinatura_nao_vale']);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111').replace('aaa1111', 'bbb2222'), cabeca: 'bbb2222bcd' }), ['assinatura_nao_vale']);
 });

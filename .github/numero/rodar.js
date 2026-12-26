@@ -65,6 +65,7 @@ try {
       codigo: doCodigo(arquivos),
       fechou,
       chave,
+      cabeca: COMMIT,
     });
     await responder(erros.some((e) => !e.avisa) ? 'failure' : 'success', resumir(erros, lerLinha(pr.body)));
     const linhas = erros.length ? erros.map((e) => `- **${e.regra}**${e.avisa ? ' (só avisa)' : ''}: ${e.falta}`) : ['Nada falta.'];
