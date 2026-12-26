@@ -10,7 +10,9 @@ const DA_CONFERENCIA = 'mexe na conferência';
 const SO_AVISA = 'princípio só avisa';
 const FECHADO_AVISA = 'fechado só avisa';
 const DIZ_SE_FECHA = 'diz se fecha';
-const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA];
+const SEM_LEITURA = 'crítico, sem leitura';
+const LIDO = /^lido ([0-9a-f]{7,40})$/;
+const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA];
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
 // O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
 const LIVRES = ['0', '1'];
@@ -26,9 +28,9 @@ export function lerLinha(texto) {
   const assinatura = partes.at(-1);
   const meio = partes.slice(1, -1);
   const marcas = [];
-  while (MARCAS.includes(meio.at(-1))) marcas.unshift(meio.pop());
+  while (MARCAS.includes(meio.at(-1)) || LIDO.test(meio.at(-1) ?? '')) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
-  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), assinatura };
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), semLeitura: marcas.includes(SEM_LEITURA), lido: marcas.map((m) => LIDO.exec(m)?.[1]).find(Boolean), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
@@ -77,7 +79,7 @@ export function numeroNoCodigo({ arquivo, texto }) {
 // A recusa diz o que fazer, e não só o que está errado.
 const separar = (alvo) => `um pull request por trabalho: abra outro para ${alvo}, com o branch e a linha dele`;
 
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave, cabeca }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -122,6 +124,10 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     if (!fecha && !continua) erro('nao_diz_se_fecha', `falta na descrição «Fecha ${linha.numero}» ou «Continua ${linha.numero}»`);
     if (fecha && continua) erro('fecha_e_continua', `a descrição diz que ${linha.numero} fecha e que continua`);
   }
+
+  // O trabalho crítico só junta o código que outra conversa leu.
+  if (linha.semLeitura) erro('critico_sem_leitura', `${linha.numero} é crítico, e ninguém leu este código: outra conversa lê, e a linha se pede de novo`);
+  else if (linha.lido && !(cabeca ?? '').startsWith(linha.lido)) erro('mudou_depois_da_leitura', `o que se leu foi o ${linha.lido.slice(0, 7)}: o mesmo leitor olha o que mudou`);
 
   if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
 
