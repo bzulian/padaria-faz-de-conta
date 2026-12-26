@@ -8,8 +8,10 @@ const FECHA = /^\s*Fecha\s+(\S+)/gim;
 const DA_CONFERENCIA = 'mexe na conferência';
 const SO_AVISA = 'princípio só avisa';
 const MARCAS = [DA_CONFERENCIA, SO_AVISA];
-const DA_TELA = /^(app\/|index\.html$|dados\/.*\.json$)/;
-const GRITO = /[\p{L}\p{N}]!(?!=)/u;
+const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
+// O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
+const LIVRES = ['0', '1'];
+const FORMA = /[*/]\s*100\b|\b(toFixed|padStart|padEnd)\(\d+|\b\w+FractionDigits:\s*\d+/g;
 
 const achar = (texto, forma) => [...new Set((texto ?? '').match(forma) ?? [])];
 
@@ -34,16 +36,22 @@ function assinaturaVale(linha, repositorio, branch, chave) {
   return verify(null, Buffer.from(texto.join('\n')), createPublicKey(chave), Buffer.from(assinatura, 'base64url'));
 }
 
-// As linhas novas que o freguês pode ler: [{ arquivo, texto }]. Comentário de código fica de fora.
-export function daTela(arquivos) {
-  return arquivos.filter((a) => DA_TELA.test(a.filename) && a.status !== 'removed').flatMap((a) =>
+// As linhas novas do código da página: [{ arquivo, texto }]. Comentário fica de fora.
+export function doCodigo(arquivos) {
+  return arquivos.filter((a) => DO_CODIGO.test(a.filename) && a.status !== 'removed').flatMap((a) =>
     (a.patch ?? '').split('\n')
       .filter((l) => l.startsWith('+') && !/^\+\s*\/\//.test(l))
       .map((l) => ({ arquivo: a.filename, texto: l.slice(1).trim() })));
 }
 
+// O primeiro número escrito na linha que devia morar em dados/. No HTML, só o texto que se lê conta.
+export function numeroNoCodigo({ arquivo, texto }) {
+  const limpo = arquivo.endsWith('.html') ? texto.replace(/<[^>]*>/g, ' ') : texto.replace(/\/\/.*$/, '').replace(FORMA, '');
+  return (limpo.match(/(?<![\p{L}\p{N}_$#.])\d+(?:[.,]\d+)?(?![\p{L}\p{N}_])/gu) ?? []).find((n) => !LIVRES.includes(n));
+}
+
 // Devolve tudo o que falta de uma vez: [{ regra, falta }]. Lista vazia: pode juntar.
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, tela = [], chave }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], chave }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -81,10 +89,10 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `«Fecha ${alvo}» não é o trabalho deste pull request`);
   }
 
-  const grito = tela.find((l) => GRITO.test(l.texto));
-  if (grito) {
-    const falta = `[teste] tela sem grito: tire o ponto de exclamação de ${grito.arquivo}`;
-    erros.push({ regra: 'principio_tela_sem_grito', falta, avisa: Boolean(linha.soAvisa) });
+  const solto = codigo.find((l) => numeroNoCodigo(l));
+  if (solto) {
+    const falta = `[teste] o número mora nos dados: o ${numeroNoCodigo(solto)} de ${solto.arquivo} vai para dados/`;
+    erros.push({ regra: 'principio_numero_nos_dados', falta, avisa: Boolean(linha.soAvisa) });
   }
 
   const mexidos = arquivos.filter((nome) => nome.startsWith('.github/'));

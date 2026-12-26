@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { conferir, daTela, lerLinha, resumir } from '../.github/numero/conferir.js';
+import { conferir, doCodigo, lerLinha, resumir } from '../.github/numero/conferir.js';
 
 // Uma chave só destes testes; a de verdade não está no repositório.
 const par = generateKeyPairSync('ed25519');
@@ -88,23 +88,24 @@ test('a resposta cabe em 140 letras', () => {
   assert.ok(resumir(longo, {}).length <= 140);
 });
 
-test('a frase nova da tela não leva ponto de exclamação', () => {
-  const muda = (patch, filename = 'app/pagina.js') => ({ tela: daTela([{ filename, status: 'modified', patch }]) });
-  const grito = muda("+  aviso.textContent = 'Pedido feito!';");
-  assert.deepEqual(regras(grito), ['principio_tela_sem_grito']);
-  assert.deepEqual(regras(muda('+<p>Bom dia!</p>', 'index.html')), ['principio_tela_sem_grito']);
-  for (const patch of ["+  aviso.textContent = 'Pedido feito.';", "-  aviso.textContent = 'Pedido feito!';", '+  if (a !== b && !c) return a!=b;', '+  // Cuidado!']) {
+test('número novo escrito no código da página é recusado; o 0, o 1 e os centavos passam', () => {
+  const muda = (patch, filename = 'app/pagina.js') => ({ codigo: doCodigo([{ filename, status: 'modified', patch }]) });
+  for (const [patch, arquivo] of [['+  if (item.restam < 5) avisar();'], ["+  aviso.textContent = 'Leve 3 e pague 2';"], ['+  const desconto = 0.1;'], ['+<p>Aberto das 6 às 19</p>', 'index.html']]) {
+    assert.deepEqual(regras(muda(patch, arquivo)), ['principio_numero_nos_dados'], patch);
+  }
+  for (const patch of ['+  if (quantos === 1) return 0;', '+  return centavos / 100;', "+  return (centavos / 100).toFixed(2).replace('.', ',');", "+  const c = String(resto).padStart(2, '0');", '-  if (restam < 5) avisar();', '+  // menos de 5', '+  const h2 = linha2;', '+  itens.at(-1);', '+  if (item.restam < regras.poucos) avisar();']) {
     assert.deepEqual(regras(muda(patch)), [], patch);
   }
-  assert.deepEqual(regras(muda('+Leia antes!', 'README.md')), []);
+  assert.deepEqual(regras(muda('+<h2 class="n5" width="40">Pedido</h2>', 'index.html')), []);
+  assert.deepEqual(regras(muda('+{ "poucos": 5 }', 'dados/avisos.json')), []);
 });
 
 test('com a marca assinada, o princípio só avisa; posta à mão, a assinatura não vale', () => {
-  const tela = [{ arquivo: 'app/pagina.js', texto: "'Pedido feito!'" }];
-  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], tela, chave };
+  const codigo = [{ arquivo: 'app/pagina.js', texto: 'if (item.restam < 5) avisar();' }];
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], codigo, chave };
   const erros = conferir({ ...pr, descricao: linha({ avisa: true }) });
   assert.deepEqual(erros.map((e) => e.avisa), [true]);
-  assert.match(resumir(erros, lerLinha(linha({ avisa: true }))), /confere; aviso: \[teste\] tela sem grito/);
+  assert.match(resumir(erros, lerLinha(linha({ avisa: true }))), /confere; aviso: \[teste\] o número mora nos dados: o 5/);
   const aMao = linha().replace(/ · ([^·]+)$/, ' · princípio só avisa · $1');
-  assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'principio_tela_sem_grito']);
+  assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'principio_numero_nos_dados']);
 });

@@ -1,6 +1,6 @@
 // Lê o pull request do teste que acabou de rodar, confere o número e responde no commit. Roda sempre a versão do branch principal.
 import { appendFile, readFile } from 'node:fs/promises';
-import { conferir, daTela, lerLinha, resumir } from './conferir.js';
+import { conferir, doCodigo, lerLinha, resumir } from './conferir.js';
 
 const { GH_TOKEN, REPOSITORIO, MOMENTO, COMMIT, BRANCH, ENDERECO, GITHUB_STEP_SUMMARY } = process.env;
 const NOME = 'Número do trabalho';
@@ -49,7 +49,7 @@ try {
       descricao: pr.body,
       commits: commits.map((c) => c.commit.message),
       arquivos: arquivos.flatMap((a) => [a.filename, a.previous_filename ?? a.filename]),
-      tela: daTela(arquivos),
+      codigo: doCodigo(arquivos),
       chave,
     });
     await responder(erros.some((e) => !e.avisa) ? 'failure' : 'success', resumir(erros, lerLinha(pr.body)));
