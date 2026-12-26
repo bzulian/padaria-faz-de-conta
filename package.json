@@ -1,6 +1,6 @@
 {
   "name": "padaria-faz-de-conta",
-  "description": "O balcão de uma padaria inventada: cardápio e pedido.",
+  "description": "O balcão de uma padaria inventada: cardápio e pedido, das 6h às 11h.",
   "private": true,
   "type": "module",
   "scripts": {
