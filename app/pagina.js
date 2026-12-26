@@ -1,10 +1,11 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
+import { acabando, acabandoNoAlto, acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, pegouOUltimo, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
+const limites = await (await fetch('dados/acabando.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
@@ -39,9 +40,12 @@ document.addEventListener('visibilitychange', desenharHoras);
 hora.addEventListener('focus', desenharHoras);
 desenharHoras();
 
-function desenharPedido() {
+// `tocado` é o item que o freguês acabou de pôr. Se era o último, o aviso toma o lugar da contagem até o próximo toque.
+function desenharPedido(tocado) {
   const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
+  const ultimo = tocado !== undefined && pegouOUltimo(pedido, cardapio, tocado.id);
+  itens.classList.toggle('ultimo', ultimo);
+  itens.textContent = ultimo ? 'Era o último!' : quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
   total.textContent = formatarPreco(somar(pedido, cardapio));
   folha.replaceChildren(...listar(pedido, cardapio).map(desenharLinhaDaFolha));
   imprimir.hidden = quantos === 0;
@@ -76,15 +80,17 @@ function desenharItem(item) {
   }
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
-  detalhe.textContent = detalhar(item);
+  detalhe.classList.toggle('acabando', acabando(item, limites));
+  detalhe.textContent = detalhar(item, limites);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
   botao.addEventListener('click', () => {
     try {
       pedido = adicionar(pedido, cardapio, item.id);
-      desenharPedido();
+      desenharPedido(item);
     } catch (erro) {
+      itens.classList.remove('ultimo');
       itens.textContent = erro.message;
     }
   });
@@ -112,7 +118,7 @@ escolhas.append(filtro, ordem);
 lista.before(escolhas);
 
 function desenharLista() {
-  const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
+  const visiveis = acabandoNoAlto(acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value)), limites);
   lista.replaceChildren(...visiveis.map(desenharItem));
 }
 
