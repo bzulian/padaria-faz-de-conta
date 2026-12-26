@@ -1,9 +1,10 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
+import { acabou, detalhar, doTipo, estaAcabando, formatarPreco, porPreco, porUrgencia, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, pegouOUltimo, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
+const limites = await (await fetch('dados/acabando.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
@@ -76,7 +77,8 @@ function desenharItem(item) {
   }
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
-  detalhe.textContent = detalhar(item);
+  detalhe.classList.toggle('acabando', estaAcabando(item, limites));
+  detalhe.textContent = detalhar(item, limites);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
@@ -84,6 +86,8 @@ function desenharItem(item) {
     try {
       pedido = adicionar(pedido, cardapio, item.id);
       desenharPedido();
+      // O aviso toma o lugar da conta de itens até o próximo toque.
+      if (pegouOUltimo(pedido, cardapio, item.id)) itens.textContent = 'Você pegou o último';
     } catch (erro) {
       itens.textContent = erro.message;
     }
@@ -112,7 +116,7 @@ escolhas.append(filtro, ordem);
 lista.before(escolhas);
 
 function desenharLista() {
-  const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
+  const visiveis = porUrgencia(porPreco(doTipo(cardapio, filtro.value), ordem.value), limites);
   lista.replaceChildren(...visiveis.map(desenharItem));
 }
 
