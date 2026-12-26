@@ -2,7 +2,7 @@
 // Dinheiro anda sempre em centavos, em número inteiro.
 
 export function formatarPreco(centavos) {
-  return 'R$ ' + String(centavos / 100).replace('.', ',');
+  return 'R$' + String(centavos / 100).replace('.', ',');
 }
 
 export function acabou(item) {
