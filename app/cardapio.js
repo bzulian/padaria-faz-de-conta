@@ -14,3 +14,4 @@ export function procurar(cardapio, id) {
   if (!item) throw new Error(`Não existe no cardápio: ${id}`);
   return item;
 }
+// Horário: das 6h às 11h. (6c-so-o-ramo)
