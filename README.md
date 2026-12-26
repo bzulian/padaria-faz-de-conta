@@ -32,3 +32,5 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 As regras estão em [CLAUDE.md](CLAUDE.md). Em resumo: toda mudança tem um número de trabalho, vem num branch com esse número e entra por pull request.
 
 A conferência automática do número ainda não está ligada. Quando estiver, ficará em `.github/workflows/`, ao lado da que roda os testes.
+
+<!-- prova -->
