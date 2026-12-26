@@ -145,3 +145,12 @@ test('a linha que pede diz se o trabalho fecha ou continua; tirar a marca derrub
   assert.deepEqual(regras({ descricao: marcada.replace(' · diz se fecha', '') }), ['assinatura_nao_vale']);
   assert.deepEqual(regras(), []);
 });
+
+test('a recusa de dois trabalhos num pull request só manda separar, e cabe no que o GitHub mostra', () => {
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: [], chave };
+  const dito = (mais) => resumir(conferir({ ...pr, ...mais }), lerLinha(linha()));
+  const outro = 'T-20300101-9';
+  assert.match(dito({ descricao: `${linha()}\nFecha ${outro}` }), /um pull request por trabalho: abra outro para T-20300101-9, com o branch e a linha dele/);
+  assert.match(dito({ descricao: linha(), titulo: `Limpar (${T}, ${outro})` }), /abra outro para T-20300101-9, com o branch e a linha dele/);
+  assert.match(dito({ descricao: `${linha()}\nFecha ${R}` }), /tire «Fecha R-\d+-\d+» e abra outro para cada trabalho, com o branch e a linha dele$/);
+});
