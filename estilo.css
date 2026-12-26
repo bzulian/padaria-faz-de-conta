@@ -29,3 +29,4 @@ li button:disabled .preco { color: inherit; text-decoration: line-through; font-
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
 /* Horário: das 6h às 11h. */
 /* Da padaria. */
+#lista { margin-block: .5rem; }
