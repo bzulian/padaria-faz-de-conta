@@ -20,3 +20,4 @@ export function somar(pedido, cardapio) {
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
+// Horário: das 6h às 11h.
