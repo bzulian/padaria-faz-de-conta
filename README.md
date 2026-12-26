@@ -36,3 +36,5 @@ Cada pull request traz o número do trabalho no título e uma linha assinada na 
 A padaria abre das 6h às 11h.
 
 Domingo a padaria fecha.
+
+Na segunda, a padaria abre às 7h.
