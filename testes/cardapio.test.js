@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
+import { acabando, acabandoNoAlto, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
+const limites = JSON.parse(await readFile(new URL('../dados/acabando.json', import.meta.url), 'utf8'));
 
 test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
@@ -27,8 +28,31 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'da fornada das 6:30');
-  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), '');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10 }, limites), 'da fornada das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }, limites), '');
+});
+
+test('está acabando o pão com menos de dez e o doce com menos de quinze', () => {
+  const estao = (tipo, restam) => acabando({ tipo, restam }, limites);
+  assert.deepEqual([estao('pão', 9), estao('pão', 10)], [true, false]);
+  assert.deepEqual([estao('doce', 14), estao('doce', 15)], [true, false]);
+  assert.deepEqual([estao('pão', 0), estao('doce', 0)], [false, false]);
+  assert.deepEqual([estao('salgado', 1), estao('bebida', 1)], [false, false]);
+});
+
+test('no que está acabando, o aviso toma o lugar da fornada', () => {
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }, limites), 'corra, restam poucos');
+});
+
+test('o que está acabando sobe para o alto, em qualquer ordem de preço, e o que acabou segue no fim', () => {
+  const balcao = [
+    { id: 'a', nome: 'A', tipo: 'pão', centavos: 100, restam: 0 }, { id: 'b', nome: 'B', tipo: 'pão', centavos: 200, restam: 80 },
+    { id: 'c', nome: 'C', tipo: 'doce', centavos: 300, restam: 14 }, { id: 'd', nome: 'D', tipo: 'bebida', centavos: 400, restam: 1 },
+    { id: 'e', nome: 'E', tipo: 'pão', centavos: 500, restam: 9 },
+  ];
+  const ids = (ordem) => acabandoNoAlto(acabouNoFim(porPreco(balcao, ordem)), limites).map((i) => i.id);
+  assert.deepEqual(ids(''), ['c', 'e', 'b', 'd', 'a']);
+  assert.deepEqual(ids('caro'), ['e', 'c', 'd', 'b', 'a']);
 });
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {

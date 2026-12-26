@@ -25,6 +25,7 @@ li button:enabled:hover { background: color-mix(in srgb, var(--crosta) 9%, trans
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
+.detalhe.acabando, .pedido #itens.acabando { color: var(--texto); font-weight: 600; line-height: 1.2; }
 .pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
 .pedido select { flex-basis: 100%; }
 .pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
