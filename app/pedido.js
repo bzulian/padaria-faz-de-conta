@@ -10,6 +10,11 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Verdadeiro quando o pedido já tem tudo o que restava do item.
+export function pegouOUltimo(pedido, cardapio, id) {
+  return pedido[id] === procurar(cardapio, id).restam;
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {
