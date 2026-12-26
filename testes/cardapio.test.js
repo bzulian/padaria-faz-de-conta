@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { detalhar, doTipo, formatarPreco, porPreco, procurar, soOQueTem, tipos } from '../app/cardapio.js';
+import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -9,10 +9,15 @@ test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
 });
 
-test('só aparece o que ainda tem no balcão, na mesma ordem', () => {
-  const balcao = [{ id: 'a', restam: 2 }, { id: 'b', restam: 0 }, { id: 'c', restam: 1 }];
-  assert.deepEqual(soOQueTem(balcao).map((i) => i.id), ['a', 'c']);
-  assert.deepEqual(soOQueTem([{ id: 'b', restam: 0 }]), []);
+test('o que acabou vai para o fim, em qualquer ordem de preço', () => {
+  const balcao = [
+    { id: 'a', nome: 'A', centavos: 100, restam: 0 }, { id: 'b', nome: 'B', centavos: 300, restam: 2 },
+    { id: 'c', nome: 'C', centavos: 900, restam: 0 }, { id: 'd', nome: 'D', centavos: 200, restam: 1 },
+  ];
+  const ids = (ordem) => acabouNoFim(porPreco(balcao, ordem)).map((i) => i.id);
+  assert.deepEqual(ids(''), ['b', 'd', 'a', 'c']);
+  assert.deepEqual(ids('barato'), ['d', 'b', 'a', 'c']);
+  assert.deepEqual(ids('caro'), ['b', 'd', 'c', 'a']);
 });
 
 test('bebida não tem fornada; o resto do cardápio tem', () => {
