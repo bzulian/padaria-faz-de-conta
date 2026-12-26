@@ -34,3 +34,5 @@ As regras estão em [CLAUDE.md](CLAUDE.md). Em resumo: toda mudança tem um núm
 Cada pull request traz o número do trabalho no título e uma linha assinada na descrição. O programa em `.github/numero` confere os dois antes da junção, com a versão do branch principal, e responde no pull request o que faltou. Sem isso, e sem os testes verdes, o GitHub não junta.
 
 A padaria abre das 6h às 11h.
+
+Domingo a padaria fecha.
