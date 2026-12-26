@@ -14,7 +14,7 @@ main { max-width: 30rem; margin: 0 auto; padding: 1rem; min-height: 100dvh; disp
 h1 { font-size: 1.35rem; letter-spacing: -.01em; }
 header p { color: var(--suave); font-size: .875rem; }
 .escolhas { display: flex; gap: .75rem; }
-.escolhas select { flex: auto; min-width: 0; min-height: 2.75rem; padding: 0 .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; color: inherit; font: inherit; }
+select { flex: auto; min-width: 0; min-height: 2.75rem; padding: 0 .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; color: inherit; font: inherit; }
 [role=status] { color: var(--suave); text-align: center; }
 ul { list-style: none; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; overflow: hidden; }
 li + li { border-top: 1px solid var(--linha); }
@@ -23,9 +23,10 @@ li button:hover { background: color-mix(in srgb, var(--crosta) 9%, transparent);
 .nome { font-weight: 600; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
-.pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
+.pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
 .pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+.pedido select { flex-basis: 100%; }
 .pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
 footer { color: var(--suave); font-size: .875rem; text-align: center; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }

@@ -1,15 +1,42 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, listar, somar } from './pedido.js';
+import { adicionar, contar, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
+const retirada = await (await fetch('dados/retirada.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
 const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
 let pedido = {};
+
+// A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
+const hora = document.createElement('select');
+hora.id = 'hora';
+hora.ariaLabel = 'Hora de retirar';
+const semHora = new Option('', '');
+const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao}`, opcao));
+hora.append(semHora, ...horas);
+document.querySelector('.pedido').append(hora);
+let proximaTroca;
+
+// Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
+function desenharHoras() {
+  const agora = new Date();
+  for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
+  if (hora.selectedOptions[0].disabled) hora.value = '';
+  const proxima = horas.find((opcao) => !opcao.disabled);
+  semHora.text = proxima ? 'Escolha a hora de retirar' : 'Hoje já não dá para retirar';
+  clearTimeout(proximaTroca);
+  if (proxima) proximaTroca = setTimeout(desenharHoras, momentoDe(proxima.value, agora) - agora + 1);
+}
+
+// O celular dorme e o relógio da página para: ao voltar, ou ao tocar no campo, confere de novo.
+document.addEventListener('visibilitychange', desenharHoras);
+hora.addEventListener('focus', desenharHoras);
+desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
@@ -103,5 +130,6 @@ desenharPedido();
 imprimir.addEventListener('click', () => window.print());
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
+  hora.value = '';
   desenharPedido();
 });

@@ -28,4 +28,35 @@ export function somar(pedido, cardapio) {
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
+
+// As horas em que se pode retirar, da primeira à última, contando as duas. Os números vêm de dados/retirada.json.
+export function horasDeRetirada({ das, ate, minutos }) {
+  if (!Number.isInteger(minutos) || minutos <= 0) {
+    throw new Error('O intervalo da retirada precisa ser um número inteiro de minutos, maior que zero');
+  }
+  const horas = [];
+  const fim = noRelogio(ate);
+  for (const agora = noRelogio(das); agora <= fim; agora.setUTCMinutes(agora.getUTCMinutes() + minutos)) {
+    horas.push(`${agora.getUTCHours()}:${String(agora.getUTCMinutes()).padStart(2, '0')}`);
+  }
+  return horas;
+}
+
+// A hora escrita vira um relógio, sempre no mesmo dia e sem fuso, e é ele quem passa de uma hora à outra.
+function noRelogio(hora) {
+  const relogio = new Date(0);
+  relogio.setUTCHours(...hora.split(':').map(Number));
+  return relogio;
+}
+
+// O momento em que a hora escrita chega, no dia de `agora` e pelo relógio do aparelho.
+export function momentoDe(hora, agora) {
+  const momento = new Date(agora);
+  momento.setHours(...hora.split(':').map(Number), 0, 0);
+  return momento;
+}
+
+export function jaPassou(hora, agora) {
+  return momentoDe(hora, agora) < agora;
+}
 // Horário: das 6h às 11h.
