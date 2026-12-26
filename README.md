@@ -40,3 +40,5 @@ Domingo a padaria fecha.
 Na segunda, a padaria abre às 7h.
 
 Na terça também, às 7h.
+
+Na sexta também, às 7h.
