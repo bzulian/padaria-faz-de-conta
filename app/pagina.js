@@ -1,10 +1,11 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
+import { acabando, acabandoNoAlto, acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, pegouOUltimo, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
+const limites = await (await fetch('dados/acabando.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
@@ -41,10 +42,17 @@ desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
+  itens.classList.remove('aviso');
   itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
   total.textContent = formatarPreco(somar(pedido, cardapio));
   folha.replaceChildren(...listar(pedido, cardapio).map(desenharLinhaDaFolha));
   imprimir.hidden = quantos === 0;
+}
+
+// O aviso fica no lugar da contagem, junto do total, até o próximo toque.
+function avisar(texto) {
+  itens.textContent = texto;
+  itens.classList.add('aviso');
 }
 
 // Só aparece no papel: a folha de estilo a esconde na tela.
@@ -75,8 +83,8 @@ function desenharItem(item) {
     return linha;
   }
   const detalhe = document.createElement('span');
-  detalhe.className = 'detalhe';
-  detalhe.textContent = detalhar(item);
+  detalhe.className = acabando(item, limites) ? 'detalhe acabando' : 'detalhe';
+  detalhe.textContent = detalhar(item, limites);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
@@ -84,8 +92,9 @@ function desenharItem(item) {
     try {
       pedido = adicionar(pedido, cardapio, item.id);
       desenharPedido();
+      if (pegouOUltimo(pedido, cardapio, item.id)) avisar(`Você pegou o que restava de ${item.nome}`);
     } catch (erro) {
-      itens.textContent = erro.message;
+      avisar(erro.message);
     }
   });
   return linha;
@@ -112,7 +121,7 @@ escolhas.append(filtro, ordem);
 lista.before(escolhas);
 
 function desenharLista() {
-  const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
+  const visiveis = acabouNoFim(acabandoNoAlto(porPreco(doTipo(cardapio, filtro.value), ordem.value), limites));
   lista.replaceChildren(...visiveis.map(desenharItem));
 }
 
