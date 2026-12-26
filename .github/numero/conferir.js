@@ -74,6 +74,9 @@ export function numeroNoCodigo({ arquivo, texto }) {
 }
 
 // Devolve tudo o que falta de uma vez: [{ regra, falta }]. Lista vazia: pode juntar.
+// A recusa diz o que fazer, e não só o que está errado.
+const separar = (alvo) => `um pull request por trabalho: abra outro para ${alvo}, com o branch e a linha dele`;
+
 export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
@@ -93,7 +96,8 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     erro(ramos.length ? 'so_ramo' : 'sem_numero', ramos.length ? `só há o ramo ${ramos[0]}: falta o número T do trabalho` : 'falta o número do trabalho');
   } else if (numeros.length > 1) {
     const onde = vistos.filter(([, achados]) => achados.length).map(([lugar, achados]) => `${lugar}: ${achados.join(', ')}`);
-    erro('numeros_diferentes', `há mais de um número (${onde.join('; ')})`);
+    const outros = numeros.filter((n) => n !== (linha.numero || numeros[0]));
+    erro('numeros_diferentes', `${separar(outros.join(' e '))}. Há mais de um número (${onde.join('; ')})`);
   } else if (!vistos[1][1].length) {
     erro('titulo_sem_numero', `falta ${numeros[0]} no título`);
   }
@@ -108,8 +112,8 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   }
 
   for (const [, alvo] of semComentarios(descricao).matchAll(FECHA)) {
-    if (alvo.startsWith('R-')) erro('fecha_ramo', `pull request não fecha ramo: tire a linha «Fecha ${alvo}»`);
-    else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `«Fecha ${alvo}» não é o trabalho deste pull request`);
+    if (alvo.startsWith('R-')) erro('fecha_ramo', `um pull request por trabalho: tire «Fecha ${alvo}» e abra outro para cada trabalho, com o branch e a linha dele`);
+    else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `${separar(alvo)}; aqui, tire «Fecha ${alvo}»`);
   }
 
   // Quem não diz que terminou deixa o número aberto sem ninguém perceber.
