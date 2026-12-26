@@ -27,4 +27,4 @@ li button:disabled .preco { color: inherit; text-decoration: line-through; font-
 .pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
 .pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
-/* Horário: das 6h às 11h. (6e-ja-fechado) */
+/* Horário: das 6h às 11h. */
