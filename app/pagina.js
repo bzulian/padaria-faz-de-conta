@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -17,7 +17,7 @@ const hora = document.createElement('select');
 hora.id = 'hora';
 hora.ariaLabel = 'Hora de retirar';
 const semHora = new Option('', '');
-const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao}`, opcao));
+const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao} · ${dizerPedidos(retirada, opcao)}`, opcao));
 hora.append(semHora, ...horas);
 document.querySelector('.pedido').append(hora);
 let proximaTroca;
