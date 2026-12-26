@@ -22,7 +22,7 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 
 | Parte | O que faz | Onde está |
 |---|---|---|
-| Cardápio | Mostra só o que ainda tem, com o preço, filtra por tipo e ordena por preço | `app/cardapio.js`, `dados/cardapio.json` |
+| Cardápio | Mostra só o que ainda tem, com o preço, filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json` |
 | Pedidos | Soma o que o freguês escolheu e não deixa pedir mais do que resta; o freguês escolhe a hora de retirar | `app/pedido.js`, `dados/retirada.json` |
 
 `app/pagina.js` liga as duas à página. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.

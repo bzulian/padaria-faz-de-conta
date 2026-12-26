@@ -1,5 +1,6 @@
-// Liga o cardápio e o pedido à página. As contas moram nos outros dois arquivos.
+// Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
+import { gravarEscolha, lerEscolha } from './lembrar.js';
 import { adicionar, contar, horasDeRetirada, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -81,8 +82,18 @@ function desenharLista() {
   vazio.hidden = !lista.hidden;
 }
 
-filtro.addEventListener('change', desenharLista);
-ordem.addEventListener('change', desenharLista);
+function trocarEscolha() {
+  gravarEscolha({ tipo: filtro.value, ordem: ordem.value });
+  desenharLista();
+}
+
+// A escolha da última visita entra antes do primeiro desenho.
+const valores = (campo) => [...campo.options].map((opcao) => opcao.value);
+const escolha = lerEscolha({ tipo: valores(filtro), ordem: valores(ordem) });
+filtro.value = escolha.tipo;
+ordem.value = escolha.ordem;
+filtro.addEventListener('change', trocarEscolha);
+ordem.addEventListener('change', trocarEscolha);
 desenharLista();
 desenharPedido();
 document.querySelector('#limpar').addEventListener('click', () => {
