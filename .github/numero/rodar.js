@@ -58,3 +58,4 @@ try {
   await responder('error', `Não consegui conferir: ${erro.message}`.slice(0, 140));
   throw erro;
 }
+// prova
