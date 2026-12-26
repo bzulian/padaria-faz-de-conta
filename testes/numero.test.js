@@ -10,8 +10,8 @@ const T = 'T-20300101-7';
 const R = 'R-20300101-1';
 const REPOSITORIO = 'alguem/padaria';
 
-function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, repositorio = REPOSITORIO } = {}) {
-  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa'].filter(Boolean);
+function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, dizSeFecha, repositorio = REPOSITORIO } = {}) {
+  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa', dizSeFecha && 'diz se fecha'].filter(Boolean);
   const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extras.join(', ') || '-'].join('\n');
   const assinatura = sign(null, Buffer.from(texto), par.privateKey).toString('base64url');
   return `Trabalho: ${[numero, ramo, nome, ...extras, assinatura].filter(Boolean).join(' · ')}`;
@@ -132,4 +132,16 @@ test('o número já fechado segura; com a marca assinada, só avisa; posta à m�
   assert.match(resumir(erros, lerLinha(marcada)), /confere; aviso: .* já fechou, no pull request 9/);
   const aMao = linha().replace(/ · ([^·]+)$/, ' · fechado só avisa · $1');
   assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'trabalho_ja_fechado']);
+});
+
+test('a linha que pede diz se o trabalho fecha ou continua; tirar a marca derruba a assinatura', () => {
+  const marcada = linha({ fechadoAvisa: true, dizSeFecha: true });
+  assert.deepEqual(regras({ descricao: marcada }), ['nao_diz_se_fecha']);
+  assert.deepEqual(regras({ descricao: `${marcada}\n<!-- Fecha ${T} -->` }), ['nao_diz_se_fecha']);
+  assert.deepEqual(regras({ descricao: `${marcada}\nContinua ${T}0` }), ['nao_diz_se_fecha']);
+  assert.deepEqual(regras({ descricao: `${marcada}\nFecha ${T}` }), []);
+  assert.deepEqual(regras({ descricao: `${marcada}\nContinua ${T}` }), []);
+  assert.deepEqual(regras({ descricao: `${marcada}\nFecha ${T}\nContinua ${T}` }), ['fecha_e_continua']);
+  assert.deepEqual(regras({ descricao: marcada.replace(' · diz se fecha', '') }), ['assinatura_nao_vale']);
+  assert.deepEqual(regras(), []);
 });
