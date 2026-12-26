@@ -129,6 +129,8 @@ filtro.addEventListener('change', trocarEscolha);
 ordem.addEventListener('change', trocarEscolha);
 desenharLista();
 desenharPedido();
+// O ano vem do relógio do aparelho: vira sozinho, sem número para guardar.
+document.querySelector('#ano').textContent = ` · ${new Date().getFullYear()}`;
 imprimir.addEventListener('click', () => window.print());
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
