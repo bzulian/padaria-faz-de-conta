@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerPedidos, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -44,6 +44,12 @@ test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {
   assert.deepEqual(horasDeRetirada(retirada), [
     '6:00', '6:30', '7:00', '7:30', '8:00', '8:30', '9:00', '9:30', '10:00', '10:30', '11:00',
   ]);
+});
+
+test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  assert.equal(dizerHorario(retirada), 'das 6h às 11h');
+  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'das 7h30 às 10h');
 });
 
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {
