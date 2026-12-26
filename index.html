@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padaria Faz de Conta</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Padaria Faz de Conta</h1>
+      <p>Uma padaria inventada. Nada aqui está à venda.</p>
+    </header>
+    <ul id="lista" aria-label="Cardápio"></ul>
+    <section class="pedido" aria-label="Pedido" aria-live="polite">
+      <span id="itens"></span>
+      <strong id="total"></strong>
+      <button type="button" id="limpar">Limpar</button>
+    </section>
+  </main>
+  <script type="module" src="app/pagina.js"></script>
+</body>
+</html>

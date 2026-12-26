@@ -1,0 +1,29 @@
+/* Uma cor de destaque só (--crosta): marca o que se pode pedir. O que acabou fica apagado. */
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#fbf7f0, #1b1714);
+  --cartao: light-dark(#ffffff, #26211c);
+  --texto: light-dark(#2c241c, #f1e9df);
+  --suave: light-dark(#6f6254, #b3a596);
+  --linha: light-dark(#e6dccd, #3a322b);
+  --crosta: light-dark(#9a4f12, #e9a45c);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fundo); color: var(--texto); font: 16px/1.35 system-ui, sans-serif; }
+main { max-width: 30rem; margin: 0 auto; padding: 1rem; min-height: 100dvh; display: flex; flex-direction: column; gap: .75rem; }
+h1 { font-size: 1.35rem; letter-spacing: -.01em; }
+header p { color: var(--suave); font-size: .875rem; }
+ul { list-style: none; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; overflow: hidden; }
+li + li { border-top: 1px solid var(--linha); }
+li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; padding: .55rem .9rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+li button:hover:enabled { background: color-mix(in srgb, var(--crosta) 9%, transparent); }
+li button:disabled { cursor: default; color: var(--suave); }
+.nome { font-weight: 600; }
+.preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
+li button:disabled .preco { color: inherit; text-decoration: line-through; font-weight: 400; }
+.detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
+.pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
+.pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
+.pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+.pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }

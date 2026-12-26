@@ -1,0 +1,10 @@
+[
+  { "id": "pao-frances", "nome": "Pão francês", "tipo": "pão", "centavos": 120, "fornada": "6:00", "restam": 84 },
+  { "id": "broa-de-milho", "nome": "Broa de milho", "tipo": "pão", "centavos": 650, "fornada": "6:30", "restam": 9 },
+  { "id": "pao-na-chapa", "nome": "Pão na chapa", "tipo": "salgado", "centavos": 750, "fornada": "6:00", "restam": 30 },
+  { "id": "pao-de-queijo", "nome": "Pão de queijo", "tipo": "salgado", "centavos": 550, "fornada": "7:00", "restam": 0 },
+  { "id": "sonho-de-creme", "nome": "Sonho de creme", "tipo": "doce", "centavos": 825, "fornada": "8:30", "restam": 14 },
+  { "id": "bolo-de-cenoura", "nome": "Bolo de cenoura", "tipo": "doce", "centavos": 990, "fornada": "9:00", "restam": 6 },
+  { "id": "cafe-coado", "nome": "Café coado", "tipo": "bebida", "centavos": 475, "fornada": "6:00", "restam": 60 },
+  { "id": "suco-de-laranja", "nome": "Suco de laranja", "tipo": "bebida", "centavos": 1050, "fornada": "6:00", "restam": 0 }
+]
