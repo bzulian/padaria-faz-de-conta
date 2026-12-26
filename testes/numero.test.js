@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { conferir, lerLinha, resumir } from '../.github/numero/conferir.js';
+import { conferir, daTela, lerLinha, resumir } from '../.github/numero/conferir.js';
 
 // Uma chave só destes testes; a de verdade não está no repositório.
 const par = generateKeyPairSync('ed25519');
@@ -10,11 +10,11 @@ const T = 'T-20300101-7';
 const R = 'R-20300101-1';
 const REPOSITORIO = 'alguem/padaria';
 
-function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, repositorio = REPOSITORIO } = {}) {
-  const extra = livre ? 'mexe na conferência' : undefined;
-  const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extra ?? '-'].join('\n');
+function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, repositorio = REPOSITORIO } = {}) {
+  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa'].filter(Boolean);
+  const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extras.join(', ') || '-'].join('\n');
   const assinatura = sign(null, Buffer.from(texto), par.privateKey).toString('base64url');
-  return `Trabalho: ${[numero, ramo, nome, extra, assinatura].filter(Boolean).join(' · ')}`;
+  return `Trabalho: ${[numero, ramo, nome, ...extras, assinatura].filter(Boolean).join(' · ')}`;
 }
 
 function regras(mudancas = {}) {
@@ -86,4 +86,25 @@ test('a resposta cabe em 140 letras', () => {
   assert.equal(resumir([], lerLinha(linha())), `${T} confere`);
   const longo = conferir({ repositorio: 'a/b', branch: 'x', titulo: '', descricao: '', commits: [], arquivos: ['.github/a'], chave });
   assert.ok(resumir(longo, {}).length <= 140);
+});
+
+test('a frase nova da tela não leva ponto de exclamação', () => {
+  const muda = (patch, filename = 'app/pagina.js') => ({ tela: daTela([{ filename, status: 'modified', patch }]) });
+  const grito = muda("+  aviso.textContent = 'Pedido feito!';");
+  assert.deepEqual(regras(grito), ['principio_tela_sem_grito']);
+  assert.deepEqual(regras(muda('+<p>Bom dia!</p>', 'index.html')), ['principio_tela_sem_grito']);
+  for (const patch of ["+  aviso.textContent = 'Pedido feito.';", "-  aviso.textContent = 'Pedido feito!';", '+  if (a !== b && !c) return a!=b;', '+  // Cuidado!']) {
+    assert.deepEqual(regras(muda(patch)), [], patch);
+  }
+  assert.deepEqual(regras(muda('+Leia antes!', 'README.md')), []);
+});
+
+test('com a marca assinada, o princípio só avisa; posta à mão, a assinatura não vale', () => {
+  const tela = [{ arquivo: 'app/pagina.js', texto: "'Pedido feito!'" }];
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], tela, chave };
+  const erros = conferir({ ...pr, descricao: linha({ avisa: true }) });
+  assert.deepEqual(erros.map((e) => e.avisa), [true]);
+  assert.match(resumir(erros, lerLinha(linha({ avisa: true }))), /confere; aviso: \[teste\] tela sem grito/);
+  const aMao = linha().replace(/ · ([^·]+)$/, ' · princípio só avisa · $1');
+  assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'principio_tela_sem_grito']);
 });

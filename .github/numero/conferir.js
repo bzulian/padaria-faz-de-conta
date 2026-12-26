@@ -6,6 +6,10 @@ const RAMO = /\bR-\d{8}-\d+\b/g;
 const LINHA = /^\s*Trabalho:\s*(.+?)\s*$/m;
 const FECHA = /^\s*Fecha\s+(\S+)/gim;
 const DA_CONFERENCIA = 'mexe na conferência';
+const SO_AVISA = 'princípio só avisa';
+const MARCAS = [DA_CONFERENCIA, SO_AVISA];
+const DA_TELA = /^(app\/|index\.html$|dados\/.*\.json$)/;
+const GRITO = /[\p{L}\p{N}]!(?!=)/u;
 
 const achar = (texto, forma) => [...new Set((texto ?? '').match(forma) ?? [])];
 
@@ -16,22 +20,30 @@ export function lerLinha(texto) {
   if (!numero || partes.length < 2) return { numero };
   const assinatura = partes.at(-1);
   const meio = partes.slice(1, -1);
-  const livre = meio.at(-1) === DA_CONFERENCIA;
-  if (livre) meio.pop();
+  const marcas = [];
+  while (MARCAS.includes(meio.at(-1))) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
-  return { numero, ramo, nome, livre, assinatura };
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
 
 function assinaturaVale(linha, repositorio, branch, chave) {
-  const { numero, ramo, nome, livre, assinatura } = linha;
-  const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', livre ? DA_CONFERENCIA : '-'];
+  const { numero, ramo, nome, marcas, assinatura } = linha;
+  const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', marcas.join(', ') || '-'];
   return verify(null, Buffer.from(texto.join('\n')), createPublicKey(chave), Buffer.from(assinatura, 'base64url'));
 }
 
+// As linhas novas que o freguês pode ler: [{ arquivo, texto }]. Comentário de código fica de fora.
+export function daTela(arquivos) {
+  return arquivos.filter((a) => DA_TELA.test(a.filename) && a.status !== 'removed').flatMap((a) =>
+    (a.patch ?? '').split('\n')
+      .filter((l) => l.startsWith('+') && !/^\+\s*\/\//.test(l))
+      .map((l) => ({ arquivo: a.filename, texto: l.slice(1).trim() })));
+}
+
 // Devolve tudo o que falta de uma vez: [{ regra, falta }]. Lista vazia: pode juntar.
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, chave }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, tela = [], chave }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -69,6 +81,12 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `«Fecha ${alvo}» não é o trabalho deste pull request`);
   }
 
+  const grito = tela.find((l) => GRITO.test(l.texto));
+  if (grito) {
+    const falta = `[teste] tela sem grito: tire o ponto de exclamação de ${grito.arquivo}`;
+    erros.push({ regra: 'principio_tela_sem_grito', falta, avisa: Boolean(linha.soAvisa) });
+  }
+
   const mexidos = arquivos.filter((nome) => nome.startsWith('.github/'));
   if (mexidos.length && !linha.livre) erro('mexe_na_conferencia', `muda ${mexidos[0]}, e isso pede uma assinatura própria`);
   return erros;
@@ -76,7 +94,9 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
 
 // O GitHub mostra até 140 letras ao lado do pull request.
 export function resumir(erros, linha) {
-  if (!erros.length) return `${linha.numero} confere`;
-  const dito = `Falta (${erros.map((e) => e.regra).join(', ')}): ${erros.map((e) => e.falta).join('; ')}`;
+  const faltas = erros.filter((e) => !e.avisa);
+  const dito = faltas.length
+    ? `Falta (${faltas.map((e) => e.regra).join(', ')}): ${faltas.map((e) => e.falta).join('; ')}`
+    : [`${linha.numero} confere`, ...erros.map((e) => `aviso: ${e.falta}`)].join('; ');
   return dito.length <= 140 ? dito : `${dito.slice(0, 137)}...`;
 }
