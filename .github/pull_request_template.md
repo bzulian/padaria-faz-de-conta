@@ -10,4 +10,4 @@
 
 <!-- A linha de baixo vem pronta e assinada, com o número. Cole-a sem mudar nada. Num ramo, ponha o código R-AAAAMMDD-N também no título. -->
 Trabalho: T-AAAAMMDD-N
-<!-- Se a junção termina o trabalho, escreva também a linha: Fecha T-AAAAMMDD-N -->
+<!-- Escreva também uma destas linhas: Fecha T-AAAAMMDD-N, se a junção termina o trabalho; Continua T-AAAAMMDD-N, se ainda falta algo. -->

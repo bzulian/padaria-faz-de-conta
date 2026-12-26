@@ -5,10 +5,12 @@ const TRABALHO = /\bT-\d{8}-\d+\b/g;
 const RAMO = /\bR-\d{8}-\d+\b/g;
 const LINHA = /^\s*Trabalho:\s*(.+?)\s*$/m;
 const FECHA = /^\s*Fecha\s+(\S+)/gim;
+const CONTINUA = /^\s*Continua\s+(\S+)/gim;
 const DA_CONFERENCIA = 'mexe na conferência';
 const SO_AVISA = 'princípio só avisa';
 const FECHADO_AVISA = 'fechado só avisa';
-const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA];
+const DIZ_SE_FECHA = 'diz se fecha';
+const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA];
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
 // O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
 const LIVRES = ['0', '1'];
@@ -26,7 +28,7 @@ export function lerLinha(texto) {
   const marcas = [];
   while (MARCAS.includes(meio.at(-1))) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
-  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), assinatura };
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
@@ -37,7 +39,8 @@ function assinaturaVale(linha, repositorio, branch, chave) {
   return verify(null, Buffer.from(texto.join('\n')), createPublicKey(chave), Buffer.from(assinatura, 'base64url'));
 }
 
-const encerra = (texto, numero) => [...semComentarios(texto).matchAll(FECHA)].some(([, alvo]) => alvo === numero);
+const diz = (forma, texto, numero) => [...semComentarios(texto).matchAll(forma)].some(([, alvo]) => alvo === numero);
+const encerra = (texto, numero) => diz(FECHA, texto, numero);
 
 // Quem já entrou no branch principal dizendo «Fecha» com este número. O texto do pull request se edita depois e o do
 // commit se edita na hora de juntar: basta um dos dois dizer.
@@ -107,6 +110,13 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   for (const [, alvo] of semComentarios(descricao).matchAll(FECHA)) {
     if (alvo.startsWith('R-')) erro('fecha_ramo', `pull request não fecha ramo: tire a linha «Fecha ${alvo}»`);
     else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `«Fecha ${alvo}» não é o trabalho deste pull request`);
+  }
+
+  // Quem não diz que terminou deixa o número aberto sem ninguém perceber.
+  if (linha.dizSeFecha) {
+    const [fecha, continua] = [encerra(descricao, linha.numero), diz(CONTINUA, descricao, linha.numero)];
+    if (!fecha && !continua) erro('nao_diz_se_fecha', `falta na descrição «Fecha ${linha.numero}» ou «Continua ${linha.numero}»`);
+    if (fecha && continua) erro('fecha_e_continua', `a descrição diz que ${linha.numero} fecha e que continua`);
   }
 
   if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
