@@ -27,14 +27,17 @@ export function horasDeRetirada({ das, ate, minutos }) {
     throw new Error('O intervalo da retirada precisa ser um número inteiro de minutos, maior que zero');
   }
   const horas = [];
-  for (let minuto = emMinutos(das); minuto <= emMinutos(ate); minuto += minutos) {
-    horas.push(`${Math.floor(minuto / 60)}:${String(minuto % 60).padStart(2, '0')}`);
+  const fim = noRelogio(ate);
+  for (const agora = noRelogio(das); agora <= fim; agora.setUTCMinutes(agora.getUTCMinutes() + minutos)) {
+    horas.push(`${agora.getUTCHours()}:${String(agora.getUTCMinutes()).padStart(2, '0')}`);
   }
   return horas;
 }
 
-function emMinutos(hora) {
-  const [horas, minutos] = hora.split(':').map(Number);
-  return horas * 60 + minutos;
+// A hora escrita vira um relógio, sempre no mesmo dia e sem fuso, e é ele quem passa de uma hora à outra.
+function noRelogio(hora) {
+  const relogio = new Date(0);
+  relogio.setUTCHours(...hora.split(':').map(Number));
+  return relogio;
 }
 // Horário: das 6h às 11h.
