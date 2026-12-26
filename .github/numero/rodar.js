@@ -2,7 +2,7 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { conferir, lerLinha, resumir } from './conferir.js';
 
-const { GH_TOKEN, REPOSITORIO, COMMIT, BRANCH, ENDERECO, GITHUB_STEP_SUMMARY } = process.env;
+const { GH_TOKEN, REPOSITORIO, MOMENTO, COMMIT, BRANCH, ENDERECO, GITHUB_STEP_SUMMARY } = process.env;
 const NOME = 'Número do trabalho';
 
 async function github(caminho, corpo) {
@@ -33,6 +33,8 @@ try {
   const pr = abertos.find((p) => p.head.sha === COMMIT && p.head.ref === BRANCH);
   if (!pr) {
     console.log('Nenhum pull request aberto com este commit: nada a conferir.');
+  } else if (MOMENTO === 'requested') {
+    await responder('pending', 'Conferindo, assim que os testes acabarem');
   } else {
     const [commits, arquivos, chave] = await Promise.all([
       todos(`pulls/${pr.number}/commits`),

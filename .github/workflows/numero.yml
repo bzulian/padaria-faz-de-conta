@@ -3,7 +3,8 @@ name: Número do trabalho
 on:
   workflow_run:
     workflows: [Testes]
-    types: [completed]
+    # Ao começar, tira o verde antigo; ao terminar, confere.
+    types: [requested, completed]
 permissions: {}
 jobs:
   conferir:
@@ -24,6 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORIO: ${{ github.repository }}
+          MOMENTO: ${{ github.event.action }}
           COMMIT: ${{ github.event.workflow_run.head_sha }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           ENDERECO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
