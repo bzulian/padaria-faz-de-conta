@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
+import { adicionar, contar, dizerPedidos, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -63,4 +63,21 @@ test('a hora ainda vale no instante em que chega, e passa logo depois', () => {
   const agora = new Date(2026, 0, 5, 7, 30);
   assert.equal(jaPassou('7:30', agora), false);
   assert.equal(jaPassou('7:30', new Date(agora.getTime() + 1)), true);
+});
+
+test('cada hora diz quantos pedidos já tem', () => {
+  const retirada = { pedidos: { '7:00': 9, '10:00': 1, '11:00': 0 } };
+  assert.equal(dizerPedidos(retirada, '7:00'), '9 pedidos');
+  assert.equal(dizerPedidos(retirada, '10:00'), '1 pedido');
+  assert.equal(dizerPedidos(retirada, '11:00'), 'nenhum pedido');
+  assert.equal(dizerPedidos(retirada, '9:30'), 'nenhum pedido');
+});
+
+test('os pedidos dos dados são números inteiros, em horas que se pode escolher', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  const horas = horasDeRetirada(retirada);
+  for (const [hora, quantos] of Object.entries(retirada.pedidos)) {
+    assert.ok(horas.includes(hora), hora);
+    assert.ok(Number.isInteger(quantos) && quantos >= 0, hora);
+  }
 });

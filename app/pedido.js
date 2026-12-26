@@ -42,6 +42,12 @@ export function horasDeRetirada({ das, ate, minutos }) {
   return horas;
 }
 
+// Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
+export function dizerPedidos({ pedidos }, hora) {
+  const quantos = pedidos[hora] ?? 0;
+  return quantos === 0 ? 'nenhum pedido' : quantos === 1 ? '1 pedido' : `${quantos} pedidos`;
+}
+
 // A hora escrita vira um relógio, sempre no mesmo dia e sem fuso, e é ele quem passa de uma hora à outra.
 function noRelogio(hora) {
   const relogio = new Date(0);
