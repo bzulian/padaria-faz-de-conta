@@ -6,11 +6,12 @@ const cardapio = await (await fetch('dados/cardapio.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
+const LIMITE = 30;
 let pedido = {};
 
 function desenharPedido() {
   const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
+  itens.textContent = quantos === 0 ? `Até ${LIMITE} itens por pedido` : quantos === 1 ? '1 item' : `${quantos} itens`;
   total.textContent = formatarPreco(somar(pedido, cardapio));
 }
 
