@@ -9,6 +9,14 @@ test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
 });
 
+test('o preço sempre mostra duas casas depois da vírgula', () => {
+  assert.equal(formatarPreco(120), 'R$ 1,20');
+  assert.equal(formatarPreco(750), 'R$ 7,50');
+  assert.equal(formatarPreco(600), 'R$ 6,00');
+  assert.equal(formatarPreco(5), 'R$ 0,05');
+  assert.equal(formatarPreco(0), 'R$ 0,00');
+});
+
 test('o que tem zero no balcão acabou', () => {
   assert.equal(acabou({ restam: 0 }), true);
   assert.equal(acabou({ restam: 1 }), false);
