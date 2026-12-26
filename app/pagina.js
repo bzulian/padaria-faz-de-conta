@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros dois arquivos.
-import { acabou, detalhar, formatarPreco } from './cardapio.js';
+import { detalhar, formatarPreco, soOQueTem } from './cardapio.js';
 import { adicionar, contar, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -18,7 +18,6 @@ function desenharItem(item) {
   const linha = document.createElement('li');
   const botao = document.createElement('button');
   botao.type = 'button';
-  botao.disabled = acabou(item);
   const nome = document.createElement('span');
   nome.className = 'nome';
   nome.textContent = item.nome;
@@ -41,7 +40,7 @@ function desenharItem(item) {
   return linha;
 }
 
-lista.replaceChildren(...cardapio.map(desenharItem));
+lista.replaceChildren(...soOQueTem(cardapio).map(desenharItem));
 desenharPedido();
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};

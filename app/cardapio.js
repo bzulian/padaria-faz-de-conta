@@ -5,13 +5,13 @@ export function formatarPreco(centavos) {
   return 'R$ ' + String(centavos / 100).replace('.', ',');
 }
 
-export function acabou(item) {
-  return item.restam === 0;
+// Só o que ainda tem no balcão, na mesma ordem.
+export function soOQueTem(cardapio) {
+  return cardapio.filter((item) => item.restam > 0);
 }
 
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item) {
-  if (acabou(item)) return 'acabou';
   return item.fornada ? `${item.tipo}, da fornada das ${item.fornada}` : item.tipo;
 }
 

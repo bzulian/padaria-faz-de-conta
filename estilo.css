@@ -1,4 +1,4 @@
-/* Uma cor de destaque só (--crosta): marca o que se pode pedir. O que acabou fica apagado. */
+/* Uma cor de destaque só (--crosta): marca o que se pode pedir. */
 :root {
   color-scheme: light dark;
   --fundo: light-dark(#fbf7f0, #1b1714);
@@ -16,11 +16,9 @@ header p { color: var(--suave); font-size: .875rem; }
 ul { list-style: none; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; overflow: hidden; }
 li + li { border-top: 1px solid var(--linha); }
 li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; padding: .55rem .9rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-li button:hover:enabled { background: color-mix(in srgb, var(--crosta) 9%, transparent); }
-li button:disabled { cursor: default; color: var(--suave); }
+li button:hover { background: color-mix(in srgb, var(--crosta) 9%, transparent); }
 .nome { font-weight: 600; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
-li button:disabled .preco { color: inherit; text-decoration: line-through; font-weight: 400; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
