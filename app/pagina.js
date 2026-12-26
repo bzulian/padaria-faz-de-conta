@@ -1,10 +1,11 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
+import { acabandoNoAlto, acabou, acabouNoFim, detalhar, doTipo, estaAcabando, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, pegouOUltimo, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
+const { acabando } = await (await fetch('dados/avisos.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
@@ -75,8 +76,8 @@ function desenharItem(item) {
     return linha;
   }
   const detalhe = document.createElement('span');
-  detalhe.className = 'detalhe';
-  detalhe.textContent = detalhar(item);
+  detalhe.className = estaAcabando(item, acabando) ? 'detalhe acabando' : 'detalhe';
+  detalhe.textContent = detalhar(item, acabando);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
@@ -84,6 +85,8 @@ function desenharItem(item) {
     try {
       pedido = adicionar(pedido, cardapio, item.id);
       desenharPedido();
+      // Vale até o próximo toque, no lugar da contagem.
+      if (pegouOUltimo(pedido, cardapio, item.id)) itens.textContent = 'Pegou o último';
     } catch (erro) {
       itens.textContent = erro.message;
     }
@@ -112,7 +115,7 @@ escolhas.append(filtro, ordem);
 lista.before(escolhas);
 
 function desenharLista() {
-  const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
+  const visiveis = acabandoNoAlto(acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value)), acabando);
   lista.replaceChildren(...visiveis.map(desenharItem));
 }
 

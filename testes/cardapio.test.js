@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
+import { acabandoNoAlto, acabouNoFim, detalhar, doTipo, estaAcabando, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
+const { acabando } = JSON.parse(await readFile(new URL('../dados/avisos.json', import.meta.url), 'utf8'));
 
 test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
@@ -27,8 +28,38 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'da fornada das 6:30');
-  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), '');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10 }, acabando), 'da fornada das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }, acabando), '');
+});
+
+test('está acabando o pão com menos de dez e o doce com menos de quinze', () => {
+  const avisa = (tipo, restam) => estaAcabando({ tipo, restam }, acabando);
+  assert.deepEqual([avisa('pão', 9), avisa('pão', 10)], [true, false]);
+  assert.deepEqual([avisa('doce', 14), avisa('doce', 15)], [true, false]);
+  assert.deepEqual([avisa('pão', 1), avisa('pão', 0)], [true, false]);
+  assert.deepEqual([avisa('salgado', 1), avisa('bebida', 1)], [false, false]);
+});
+
+test('o que está acabando diz «corra, restam poucos» no lugar da fornada', () => {
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }, acabando), 'corra, restam poucos');
+});
+
+test('o que está acabando sobe para o alto, e o que acabou segue no fim, em qualquer ordem de preço', () => {
+  const balcao = [
+    { id: 'a', nome: 'A', tipo: 'pão', centavos: 100, restam: 0 }, { id: 'b', nome: 'B', tipo: 'pão', centavos: 200, restam: 50 },
+    { id: 'c', nome: 'C', tipo: 'doce', centavos: 900, restam: 3 }, { id: 'd', nome: 'D', tipo: 'pão', centavos: 300, restam: 2 },
+  ];
+  const ids = (ordem) => acabandoNoAlto(acabouNoFim(porPreco(balcao, ordem)), acabando).map((i) => i.id);
+  assert.deepEqual(ids(''), ['c', 'd', 'b', 'a']);
+  assert.deepEqual(ids('barato'), ['d', 'c', 'b', 'a']);
+  assert.deepEqual(ids('caro'), ['c', 'd', 'b', 'a']);
+});
+
+test('os limites do aviso são números inteiros, em tipos que o cardápio tem', () => {
+  for (const [tipo, limite] of Object.entries(acabando)) {
+    assert.ok(tipos(cardapio).includes(tipo), tipo);
+    assert.ok(Number.isInteger(limite) && limite > 0, tipo);
+  }
 });
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {

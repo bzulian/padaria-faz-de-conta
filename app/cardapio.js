@@ -14,6 +14,17 @@ export function acabouNoFim(cardapio) {
   return [...cardapio.filter((item) => !acabou(item)), ...cardapio.filter(acabou)];
 }
 
+// `limites` vem de dados/avisos.json: resta menos que o número do tipo, está acabando. Tipo sem limite nunca avisa.
+export function estaAcabando(item, limites) {
+  return !acabou(item) && item.restam < limites[item.tipo];
+}
+
+// O que está acabando sobe para o alto; dentro de cada parte, a ordem continua a mesma.
+export function acabandoNoAlto(cardapio, limites) {
+  const acabando = (item) => estaAcabando(item, limites);
+  return [...cardapio.filter(acabando), ...cardapio.filter((item) => !acabando(item))];
+}
+
 // Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, porque aparece no fim da lista.
 export function tipos(cardapio) {
   return [...new Set(cardapio.map((item) => item.tipo))];
@@ -33,7 +44,9 @@ export function porPreco(cardapio, ordem) {
 }
 
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item) {
+// No que está acabando, o aviso entra no lugar da fornada.
+export function detalhar(item, limites) {
+  if (estaAcabando(item, limites)) return 'corra, restam poucos';
   return item.fornada ? `da fornada das ${item.fornada}` : '';
 }
 
