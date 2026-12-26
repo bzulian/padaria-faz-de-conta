@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros dois arquivos.
-import { detalhar, doTipo, formatarPreco, soOQueTem, tipos } from './cardapio.js';
+import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
 import { adicionar, contar, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -47,12 +47,23 @@ filtro.append(
   new Option('Tudo', ''),
   ...tipos(cardapio).map((tipo) => new Option(tipo[0].toUpperCase() + tipo.slice(1), tipo)),
 );
+const ordem = document.createElement('select');
+ordem.id = 'ordem';
+ordem.ariaLabel = 'Ordenar por preço';
+ordem.append(
+  new Option('Ordem da padaria', ''),
+  new Option('Mais barato primeiro', 'barato'),
+  new Option('Mais caro primeiro', 'caro'),
+);
+const escolhas = document.createElement('div');
+escolhas.className = 'escolhas';
+escolhas.append(filtro, ordem);
 const vazio = document.createElement('p');
 vazio.role = 'status';
-lista.before(filtro, vazio);
+lista.before(escolhas, vazio);
 
 function desenharLista() {
-  const visiveis = soOQueTem(doTipo(cardapio, filtro.value));
+  const visiveis = porPreco(soOQueTem(doTipo(cardapio, filtro.value)), ordem.value);
   lista.replaceChildren(...visiveis.map(desenharItem));
   lista.hidden = visiveis.length === 0;
   vazio.textContent = lista.hidden ? 'Volta amanhã' : '';
@@ -60,6 +71,7 @@ function desenharLista() {
 }
 
 filtro.addEventListener('change', desenharLista);
+ordem.addEventListener('change', desenharLista);
 desenharLista();
 desenharPedido();
 document.querySelector('#limpar').addEventListener('click', () => {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { detalhar, doTipo, formatarPreco, procurar, soOQueTem, tipos } from '../app/cardapio.js';
+import { detalhar, doTipo, formatarPreco, porPreco, procurar, soOQueTem, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -33,6 +33,14 @@ test('os tipos não se repetem, e contam também o que se esgotou', () => {
 test('o filtro mostra só o tipo escolhido; sem escolha, vem tudo', () => {
   assert.deepEqual(doTipo(cardapio, 'doce').map((i) => i.id), ['sonho-de-creme', 'bolo-de-cenoura']);
   assert.deepEqual(doTipo(cardapio, ''), cardapio);
+});
+
+test('a ordem por preço vai do mais barato ao mais caro e o contrário, sem mexer no cardápio', () => {
+  const balcao = [{ id: 'medio', centavos: 550 }, { id: 'caro', centavos: 1050 }, { id: 'barato', centavos: 120 }];
+  const ids = (ordem) => porPreco(balcao, ordem).map((i) => i.id);
+  assert.deepEqual(ids('barato'), ['barato', 'medio', 'caro']);
+  assert.deepEqual(ids('caro'), ['caro', 'medio', 'barato']);
+  assert.deepEqual(ids(''), ['medio', 'caro', 'barato']);
 });
 
 test('procurar acha pelo id e recusa o que não existe', () => {
