@@ -20,6 +20,13 @@ export function doTipo(cardapio, tipo) {
   return tipo ? cardapio.filter((item) => item.tipo === tipo) : cardapio;
 }
 
+// `ordem` é 'barato' ou 'caro', e diz quem vem primeiro. Sem ordem escolhida, fica a ordem da padaria.
+export function porPreco(cardapio, ordem) {
+  if (!ordem) return cardapio;
+  const sentido = ordem === 'caro' ? -1 : 1;
+  return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos));
+}
+
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item) {
   return item.fornada ? `da fornada das ${item.fornada}` : '';
