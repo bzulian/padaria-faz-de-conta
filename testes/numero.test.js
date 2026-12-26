@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { conferir, doCodigo, lerLinha, resumir } from '../.github/numero/conferir.js';
+import { conferir, desde, doCodigo, lerLinha, quemFechou, resumir } from '../.github/numero/conferir.js';
 
 // Uma chave só destes testes; a de verdade não está no repositório.
 const par = generateKeyPairSync('ed25519');
@@ -10,8 +10,8 @@ const T = 'T-20300101-7';
 const R = 'R-20300101-1';
 const REPOSITORIO = 'alguem/padaria';
 
-function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, repositorio = REPOSITORIO } = {}) {
-  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa'].filter(Boolean);
+function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, repositorio = REPOSITORIO } = {}) {
+  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa'].filter(Boolean);
   const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extras.join(', ') || '-'].join('\n');
   const assinatura = sign(null, Buffer.from(texto), par.privateKey).toString('base64url');
   return `Trabalho: ${[numero, ramo, nome, ...extras, assinatura].filter(Boolean).join(' · ')}`;
@@ -108,4 +108,28 @@ test('com a marca assinada, o princípio só avisa; posta à mão, a assinatura 
   assert.match(resumir(erros, lerLinha(linha({ avisa: true }))), /confere; aviso: \[teste\] o número mora nos dados: o 5/);
   const aMao = linha().replace(/ · ([^·]+)$/, ' · princípio só avisa · $1');
   assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'principio_numero_nos_dados']);
+});
+
+test('número que já fechou no branch principal é recusado, venha do pull request ou do commit', () => {
+  const pr = (number, body, merged_at = '2030-01-01T12:00:00Z') => ({ number, body, merged_at });
+  const commit = (message) => ({ sha: 'abcdef1234567', commit: { message } });
+  assert.equal(quemFechou(T, { juntados: [pr(9, `Nada\nFecha ${T}`)], este: 21 }), 'no pull request 9');
+  assert.equal(quemFechou(T, { juntados: [pr(9, 'texto trocado depois')], entraram: [commit(`Limpar (#9)\n\nFecha ${T}`)], este: 21 }), 'no commit abcdef1');
+  const naoFecham = [pr(9, `Fecha ${T}0`), pr(10, `Fecha ${T}`, null), pr(11, `Trabalho: ${T}`), pr(12, `<!-- Fecha ${T} -->`), pr(21, `Fecha ${T}`)];
+  assert.equal(quemFechou(T, { juntados: naoFecham, entraram: [commit(`Limpar (${T})`)], este: 21 }), undefined);
+  assert.equal(quemFechou(undefined, { juntados: [pr(9, 'Fecha T-1')] }), undefined);
+  assert.equal(desde(T), '2029-12-31T00:00:00.000Z');
+  assert.equal(desde('T-1'), undefined);
+});
+
+test('o número já fechado segura; com a marca assinada, só avisa; posta à mão, não vale', () => {
+  const fechou = 'no pull request 9';
+  assert.deepEqual(regras({ fechou }), ['trabalho_ja_fechado']);
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], fechou, chave };
+  const marcada = linha({ avisa: true, fechadoAvisa: true });
+  const erros = conferir({ ...pr, descricao: marcada });
+  assert.deepEqual(erros.map((e) => e.avisa), [true]);
+  assert.match(resumir(erros, lerLinha(marcada)), /confere; aviso: .* já fechou, no pull request 9/);
+  const aMao = linha().replace(/ · ([^·]+)$/, ' · fechado só avisa · $1');
+  assert.deepEqual(conferir({ ...pr, descricao: aMao }).map((e) => e.regra), ['assinatura_nao_vale', 'trabalho_ja_fechado']);
 });

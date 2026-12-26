@@ -1,8 +1,8 @@
 // Lê o pull request do teste que acabou de rodar, confere o número e responde no commit. Roda sempre a versão do branch principal.
 import { appendFile, readFile } from 'node:fs/promises';
-import { conferir, doCodigo, lerLinha, resumir } from './conferir.js';
+import { conferir, desde, doCodigo, lerLinha, quemFechou, resumir } from './conferir.js';
 
-const { GH_TOKEN, REPOSITORIO, MOMENTO, COMMIT, BRANCH, ENDERECO, GITHUB_STEP_SUMMARY } = process.env;
+const { GH_TOKEN, REPOSITORIO, PRINCIPAL, MOMENTO, COMMIT, BRANCH, ENDERECO, GITHUB_STEP_SUMMARY } = process.env;
 const NOME = 'Número do trabalho';
 
 async function github(caminho, corpo) {
@@ -15,14 +15,26 @@ async function github(caminho, corpo) {
   return resposta.json();
 }
 
-async function todos(caminho) {
+// Todas as páginas; com `basta`, para na primeira em que ele diz que o resto não interessa.
+async function todos(caminho, basta = () => false) {
   const itens = [];
   for (let pagina = 1; pagina <= 30; pagina += 1) {
-    const parte = await github(`${caminho}?per_page=100&page=${pagina}`);
+    const parte = await github(`${caminho}${caminho.includes('?') ? '&' : '?'}per_page=100&page=${pagina}`);
     itens.push(...parte);
-    if (parte.length < 100) return itens;
+    if (parte.length < 100 || basta(parte)) return itens;
   }
-  throw new Error('o pull request é grande demais para conferir');
+  throw new Error('há coisa demais para conferir');
+}
+
+// O que entrou no branch principal desde a véspera do número. Sem essa leitura, a conferência não aprova.
+async function jaEntrou(numero, este) {
+  const de = desde(numero);
+  if (!de) return undefined;
+  const [juntados, entraram] = await Promise.all([
+    todos(`pulls?state=closed&base=${PRINCIPAL}&sort=updated&direction=desc`, (parte) => parte.at(-1).updated_at < de),
+    todos(`commits?sha=${PRINCIPAL}&since=${de}`),
+  ]);
+  return quemFechou(numero, { juntados, entraram, este });
 }
 
 const responder = (state, description) =>
@@ -36,10 +48,11 @@ try {
   } else if (MOMENTO === 'requested') {
     await responder('pending', 'Conferindo, assim que os testes acabarem');
   } else {
-    const [commits, arquivos, chave] = await Promise.all([
+    const [commits, arquivos, chave, fechou] = await Promise.all([
       todos(`pulls/${pr.number}/commits`),
       todos(`pulls/${pr.number}/files`),
       readFile(new URL('./chave-publica.pem', import.meta.url), 'utf8'),
+      jaEntrou(lerLinha(pr.body).numero, pr.number),
     ]);
     const erros = conferir({
       repositorio: REPOSITORIO,
@@ -50,6 +63,7 @@ try {
       commits: commits.map((c) => c.commit.message),
       arquivos: arquivos.flatMap((a) => [a.filename, a.previous_filename ?? a.filename]),
       codigo: doCodigo(arquivos),
+      fechou,
       chave,
     });
     await responder(erros.some((e) => !e.avisa) ? 'failure' : 'success', resumir(erros, lerLinha(pr.body)));
