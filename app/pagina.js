@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros dois arquivos.
-import { acabou, formatarPreco } from './cardapio.js';
+import { acabou, detalhar, formatarPreco } from './cardapio.js';
 import { adicionar, contar, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -24,7 +24,7 @@ function desenharItem(item) {
   nome.textContent = item.nome;
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
-  detalhe.textContent = acabou(item) ? 'acabou' : `${item.tipo}, da fornada das ${item.fornada}`;
+  detalhe.textContent = detalhar(item);
   const preco = document.createElement('span');
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
