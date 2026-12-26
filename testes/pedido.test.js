@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, horasDeRetirada, somar } from '../app/pedido.js';
+import { adicionar, contar, horasDeRetirada, jaPassou, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -40,4 +40,18 @@ test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {
   assert.deepEqual(horasDeRetirada({ das: '7:15', ate: '8:30', minutos: 45 }), ['7:15', '8:00']);
   assert.throws(() => horasDeRetirada({ das: '6:00', ate: '11:00', minutos: 0 }), /maior que zero/);
+});
+
+test('a hora que já passou é a de antes de agora, no mesmo dia', () => {
+  const agora = new Date(2026, 0, 5, 8, 10);
+  assert.equal(jaPassou('6:00', agora), true);
+  assert.equal(jaPassou('8:00', agora), true);
+  assert.equal(jaPassou('8:30', agora), false);
+  assert.equal(jaPassou('10:00', agora), false);
+});
+
+test('a hora ainda vale no instante em que chega, e passa logo depois', () => {
+  const agora = new Date(2026, 0, 5, 7, 30);
+  assert.equal(jaPassou('7:30', agora), false);
+  assert.equal(jaPassou('7:30', new Date(agora.getTime() + 1)), true);
 });

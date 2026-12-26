@@ -40,4 +40,15 @@ function noRelogio(hora) {
   relogio.setUTCHours(...hora.split(':').map(Number));
   return relogio;
 }
+
+// O momento em que a hora escrita chega, no dia de `agora` e pelo relógio do aparelho.
+export function momentoDe(hora, agora) {
+  const momento = new Date(agora);
+  momento.setHours(...hora.split(':').map(Number), 0, 0);
+  return momento;
+}
+
+export function jaPassou(hora, agora) {
+  return momentoDe(hora, agora) < agora;
+}
 // Horário: das 6h às 11h.

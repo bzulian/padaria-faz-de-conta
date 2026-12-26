@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { detalhar, doTipo, formatarPreco, porPreco, soOQueTem, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, horasDeRetirada, somar } from './pedido.js';
+import { adicionar, contar, horasDeRetirada, jaPassou, momentoDe, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -14,11 +14,27 @@ let pedido = {};
 const hora = document.createElement('select');
 hora.id = 'hora';
 hora.ariaLabel = 'Hora de retirar';
-hora.append(
-  new Option('Escolha a hora de retirar', ''),
-  ...horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao}`, opcao)),
-);
+const semHora = new Option('', '');
+const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao}`, opcao));
+hora.append(semHora, ...horas);
 document.querySelector('.pedido').append(hora);
+let proximaTroca;
+
+// Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
+function desenharHoras() {
+  const agora = new Date();
+  for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
+  if (hora.selectedOptions[0].disabled) hora.value = '';
+  const proxima = horas.find((opcao) => !opcao.disabled);
+  semHora.text = proxima ? 'Escolha a hora de retirar' : 'Hoje já não dá para retirar';
+  clearTimeout(proximaTroca);
+  if (proxima) proximaTroca = setTimeout(desenharHoras, momentoDe(proxima.value, agora) - agora + 1);
+}
+
+// O celular dorme e o relógio da página para: ao voltar, ou ao tocar no campo, confere de novo.
+document.addEventListener('visibilitychange', desenharHoras);
+hora.addEventListener('focus', desenharHoras);
+desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
