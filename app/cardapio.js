@@ -14,3 +14,7 @@ export function procurar(cardapio, id) {
   if (!item) throw new Error(`Não existe no cardápio: ${id}`);
   return item;
 }
+
+export function acabando(item) {
+  return item.restam < 5;
+}
