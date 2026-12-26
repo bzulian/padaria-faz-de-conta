@@ -1,5 +1,5 @@
 // O pedido: um mapa de id do item para a quantidade.
-import { procurar } from './cardapio.js';
+import { formatarPreco, procurar } from './cardapio.js';
 
 export function adicionar(pedido, cardapio, id) {
   const item = procurar(cardapio, id);
@@ -16,6 +16,16 @@ export function listar(pedido, cardapio) {
     const { nome, centavos } = procurar(cardapio, id);
     return { nome, quantidade, centavos: centavos * quantidade };
   });
+}
+
+// A folha inteira, uma linha por par: quem retira, a que horas, e os itens. Sem item no pedido, não há folha.
+export function montarFolha(pedido, cardapio, { nome, hora }) {
+  if (contar(pedido) === 0) return [];
+  return [
+    ['Nome', nome.trim() || '—'],
+    ['Hora de retirada', hora || '—'],
+    ...listar(pedido, cardapio).map((item) => [`${item.quantidade} × ${item.nome}`, formatarPreco(item.centavos)]),
+  ];
 }
 
 export function somar(pedido, cardapio) {

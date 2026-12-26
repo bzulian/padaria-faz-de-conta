@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, momentoDe, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -10,6 +10,7 @@ const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
 const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
+const nome = document.querySelector('#nome');
 let pedido = {};
 document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
 
@@ -18,9 +19,9 @@ const hora = document.createElement('select');
 hora.id = 'hora';
 hora.ariaLabel = 'Hora de retirar';
 const semHora = new Option('', '');
-const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Retirar às ${opcao} · ${dizerPedidos(retirada, opcao)}`, opcao));
+const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(retirada, opcao)}`, opcao));
 hora.append(semHora, ...horas);
-document.querySelector('.pedido').append(hora);
+nome.after(hora);
 let proximaTroca;
 
 // Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
@@ -29,7 +30,9 @@ function desenharHoras() {
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
-  semHora.text = proxima ? 'Escolha a hora de retirar' : 'Hoje já não dá para retirar';
+  semHora.text = proxima ? 'Hora de retirar' : 'Hoje já não dá para retirar';
+  // Depois da última hora não há o que escolher, e a folha sai sem ela.
+  hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
   if (proxima) proximaTroca = setTimeout(desenharHoras, momentoDe(proxima.value, agora) - agora + 1);
 }
@@ -43,19 +46,22 @@ function desenharPedido() {
   const quantos = contar(pedido);
   itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
   total.textContent = formatarPreco(somar(pedido, cardapio));
-  folha.replaceChildren(...listar(pedido, cardapio).map(desenharLinhaDaFolha));
   imprimir.hidden = quantos === 0;
 }
 
-// Só aparece no papel: a folha de estilo a esconde na tela.
-function desenharLinhaDaFolha({ nome, quantidade, centavos }) {
-  const linha = document.createElement('li');
-  const oQue = document.createElement('span');
-  oQue.textContent = `${quantidade} × ${nome}`;
-  const preco = document.createElement('span');
-  preco.textContent = formatarPreco(centavos);
-  linha.append(oQue, preco);
-  return linha;
+// Só aparece no papel: a folha de estilo a esconde na tela. Monta-se na hora de imprimir, também pelo menu do navegador.
+function desenharFolha() {
+  desenharHoras();
+  const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
+  folha.replaceChildren(...linhas.map((partes) => {
+    const linha = document.createElement('li');
+    linha.append(...partes.map((texto) => {
+      const parte = document.createElement('span');
+      parte.textContent = texto;
+      return parte;
+    }));
+    return linha;
+  }));
 }
 
 function desenharItem(item) {
@@ -132,9 +138,15 @@ desenharLista();
 desenharPedido();
 // O ano vem do relógio do aparelho: vira sozinho, sem número para guardar.
 document.querySelector('#ano').textContent = ` · ${new Date().getFullYear()}`;
-imprimir.addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', desenharFolha);
+// Falta o nome ou a hora: o próprio navegador aponta o campo e diz o que preencher.
+imprimir.addEventListener('click', () => {
+  desenharHoras();
+  if (nome.reportValidity() && hora.reportValidity()) window.print();
+});
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
   hora.value = '';
+  nome.value = '';
   desenharPedido();
 });

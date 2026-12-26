@@ -14,12 +14,15 @@
       <p>Uma padaria inventada. Nada aqui está à venda.</p>
     </header>
     <ul id="lista" aria-label="Cardápio"></ul>
-    <ul id="folha" aria-label="Itens do pedido"></ul>
+    <ul id="folha" aria-label="Folha do pedido"></ul>
     <section class="pedido" aria-label="Pedido" aria-live="polite">
       <span id="itens"></span>
       <strong id="total"></strong>
       <button type="button" id="imprimir">Imprimir</button>
       <button type="button" id="limpar">Esvaziar</button>
+      <div class="quem">
+        <input id="nome" aria-label="Seu nome" placeholder="Seu nome" autocomplete="name" required pattern=".*\S.*" title="Escreva o seu nome">
+      </div>
     </section>
     <footer>
       <p>Volte sempre</p>
