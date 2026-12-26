@@ -7,7 +7,8 @@ const LINHA = /^\s*Trabalho:\s*(.+?)\s*$/m;
 const FECHA = /^\s*Fecha\s+(\S+)/gim;
 const DA_CONFERENCIA = 'mexe na conferência';
 const SO_AVISA = 'princípio só avisa';
-const MARCAS = [DA_CONFERENCIA, SO_AVISA];
+const FECHADO_AVISA = 'fechado só avisa';
+const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA];
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
 // O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
 const LIVRES = ['0', '1'];
@@ -25,7 +26,7 @@ export function lerLinha(texto) {
   const marcas = [];
   while (MARCAS.includes(meio.at(-1))) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
-  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), assinatura };
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
@@ -34,6 +35,25 @@ function assinaturaVale(linha, repositorio, branch, chave) {
   const { numero, ramo, nome, marcas, assinatura } = linha;
   const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', marcas.join(', ') || '-'];
   return verify(null, Buffer.from(texto.join('\n')), createPublicKey(chave), Buffer.from(assinatura, 'base64url'));
+}
+
+const encerra = (texto, numero) => [...semComentarios(texto).matchAll(FECHA)].some(([, alvo]) => alvo === numero);
+
+// Quem já entrou no branch principal dizendo «Fecha» com este número. O texto do pull request se edita depois e o do
+// commit se edita na hora de juntar: basta um dos dois dizer.
+export function quemFechou(numero, { juntados = [], entraram = [], este } = {}) {
+  if (!numero) return undefined;
+  const pr = juntados.find((p) => p.merged_at && p.number !== este && encerra(p.body, numero));
+  if (pr) return `no pull request ${pr.number}`;
+  const commit = entraram.find((c) => encerra(c.commit.message, numero));
+  return commit && `no commit ${commit.sha.slice(0, 7)}`;
+}
+
+// A véspera do dia do número: antes dela nada pode tê-lo fechado.
+export function desde(numero) {
+  const [, ano, mes, dia] = /^T-(\d{4})(\d{2})(\d{2})-/.exec(numero ?? '') ?? [];
+  const quando = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia) - 1));
+  return Number.isNaN(quando.getTime()) ? undefined : quando.toISOString();
 }
 
 // As linhas novas do código da página: [{ arquivo, texto }]. Comentário fica de fora.
@@ -51,7 +71,7 @@ export function numeroNoCodigo({ arquivo, texto }) {
 }
 
 // Devolve tudo o que falta de uma vez: [{ regra, falta }]. Lista vazia: pode juntar.
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], chave }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -88,6 +108,8 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     if (alvo.startsWith('R-')) erro('fecha_ramo', `pull request não fecha ramo: tire a linha «Fecha ${alvo}»`);
     else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `«Fecha ${alvo}» não é o trabalho deste pull request`);
   }
+
+  if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
 
   const solto = codigo.find((l) => numeroNoCodigo(l));
   if (solto) {
