@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
+import { acabandoNoAlto, acabouNoFim, detalhar, doTipo, estaAcabando, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -18,6 +18,34 @@ test('o que acabou vai para o fim, em qualquer ordem de preço', () => {
   assert.deepEqual(ids(''), ['b', 'd', 'a', 'c']);
   assert.deepEqual(ids('barato'), ['d', 'b', 'a', 'c']);
   assert.deepEqual(ids('caro'), ['b', 'd', 'c', 'a']);
+});
+
+test('está acabando o pão com menos de dez e o doce com menos de quinze, e só enquanto há', async () => {
+  const limites = JSON.parse(await readFile(new URL('../dados/acabando.json', import.meta.url), 'utf8'));
+  const acabando = (tipo, restam) => estaAcabando({ tipo, restam }, limites);
+  assert.deepEqual([10, 9, 1, 0].map((n) => acabando('pão', n)), [false, true, true, false]);
+  assert.deepEqual([15, 14, 1, 0].map((n) => acabando('doce', n)), [false, true, true, false]);
+  assert.equal(acabando('salgado', 1), false);
+  assert.equal(acabando('bebida', 1), false);
+});
+
+test('todo limite é um número inteiro, de um tipo que existe no cardápio', async () => {
+  const limites = JSON.parse(await readFile(new URL('../dados/acabando.json', import.meta.url), 'utf8'));
+  for (const [tipo, limite] of Object.entries(limites)) {
+    assert.ok(tipos(cardapio).includes(tipo), tipo);
+    assert.ok(Number.isInteger(limite) && limite > 0, tipo);
+  }
+});
+
+test('o que está acabando sobe para o alto, e cada parte guarda a ordem de preço', () => {
+  const balcao = [
+    { id: 'a', nome: 'A', tipo: 'pão', centavos: 100, restam: 0 }, { id: 'b', nome: 'B', tipo: 'pão', centavos: 300, restam: 50 },
+    { id: 'c', nome: 'C', tipo: 'pão', centavos: 900, restam: 2 }, { id: 'd', nome: 'D', tipo: 'pão', centavos: 200, restam: 1 },
+  ];
+  const ids = (ordem) => acabandoNoAlto(acabouNoFim(porPreco(balcao, ordem)), { pão: 10 }).map((i) => i.id);
+  assert.deepEqual(ids(''), ['c', 'd', 'b', 'a']);
+  assert.deepEqual(ids('barato'), ['d', 'c', 'b', 'a']);
+  assert.deepEqual(ids('caro'), ['c', 'd', 'b', 'a']);
 });
 
 test('bebida não tem fornada; o resto do cardápio tem', () => {

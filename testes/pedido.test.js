@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, pegouOUltimo, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -31,6 +31,13 @@ test('recusa mais do que resta e o que acabou', () => {
   const pedido = { pao: 2 };
   assert.throws(() => adicionar(pedido, cardapio, 'pao'), /Só restam 2 de Pão/);
   assert.throws(() => adicionar({}, cardapio, 'suco'), /Só restam 0 de Suco/);
+});
+
+test('avisa só quando o freguês pega o último, e só daquele item', () => {
+  assert.equal(pegouOUltimo({ pao: 1 }, cardapio, 'pao'), false);
+  assert.equal(pegouOUltimo({ pao: 2, cafe: 1 }, cardapio, 'pao'), true);
+  assert.equal(pegouOUltimo({ pao: 2, cafe: 1 }, cardapio, 'cafe'), false);
+  assert.equal(pegouOUltimo({}, cardapio, 'suco'), false);
 });
 
 test('adicionar não muda o pedido que recebeu', () => {

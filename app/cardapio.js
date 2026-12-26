@@ -14,6 +14,17 @@ export function acabouNoFim(cardapio) {
   return [...cardapio.filter((item) => !acabou(item)), ...cardapio.filter(acabou)];
 }
 
+// `limites` vem de dados/acabando.json: está acabando o que tem menos do que o limite do seu tipo. Tipo sem limite nunca está.
+export function estaAcabando(item, limites) {
+  return !acabou(item) && item.restam < limites[item.tipo];
+}
+
+// O que está acabando sobe para o alto; dentro de cada parte, a ordem continua a mesma.
+export function acabandoNoAlto(cardapio, limites) {
+  const acabando = (item) => estaAcabando(item, limites);
+  return [...cardapio.filter(acabando), ...cardapio.filter((item) => !acabando(item))];
+}
+
 // Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, porque aparece no fim da lista.
 export function tipos(cardapio) {
   return [...new Set(cardapio.map((item) => item.tipo))];

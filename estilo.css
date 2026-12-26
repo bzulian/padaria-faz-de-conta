@@ -10,7 +10,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--fundo); color: var(--texto); font: 16px/1.35 system-ui, sans-serif; }
-main { max-width: 30rem; margin: 0 auto; padding: 1rem; min-height: 100dvh; display: flex; flex-direction: column; gap: .75rem; }
+main { max-width: 30rem; margin: 0 auto; padding: .75rem 1rem; min-height: 100dvh; display: flex; flex-direction: column; gap: .5rem; }
 h1 { font-size: 1.35rem; letter-spacing: -.01em; }
 header p { color: var(--suave); font-size: .875rem; }
 .escolhas { display: flex; gap: .75rem; }
@@ -23,8 +23,11 @@ li button:enabled:hover { background: color-mix(in srgb, var(--crosta) 9%, trans
 :enabled > .nome { font-weight: 600; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
+.acabando { color: var(--texto); font-weight: 600; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
+.pedido #itens.aviso { flex-basis: 100%; color: var(--texto); font-weight: 600; }
+.aviso + strong { margin-right: auto; }
 .pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
 .pedido select { flex-basis: 100%; }
 .pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
