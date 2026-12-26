@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabou, formatarPreco, procurar } from '../app/cardapio.js';
+import { acabou, detalhar, formatarPreco, procurar } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -12,6 +12,18 @@ test('o preço usa vírgula', () => {
 test('o que tem zero no balcão acabou', () => {
   assert.equal(acabou({ restam: 0 }), true);
   assert.equal(acabou({ restam: 1 }), false);
+});
+
+test('bebida não tem fornada; o resto do cardápio tem', () => {
+  for (const item of cardapio) {
+    assert.equal('fornada' in item, item.tipo !== 'bebida', item.nome);
+  }
+});
+
+test('o detalhe diz a fornada só de quem tem, e avisa o que acabou', () => {
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'pão, da fornada das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), 'bebida');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 0 }), 'acabou');
 });
 
 test('procurar acha pelo id e recusa o que não existe', () => {
