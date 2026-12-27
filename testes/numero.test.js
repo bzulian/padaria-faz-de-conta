@@ -123,9 +123,9 @@ test('número que já fechou no branch principal é recusado, venha do pull requ
 });
 
 test('o número já fechado segura; com a marca assinada, só avisa; posta à mão, não vale', () => {
-  const fechou = 'no pull request 9';
-  assert.deepEqual(regras({ fechou }), ['trabalho_ja_fechado']);
-  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['README.md'], fechou, chave };
+  const fecharam = [[T, 'no pull request 9']];
+  assert.deepEqual(regras({ fecharam }), ['trabalho_ja_fechado']);
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['README.md'], fecharam, chave };
   const marcada = linha({ avisa: true, fechadoAvisa: true });
   const erros = conferir({ ...pr, descricao: marcada });
   assert.deepEqual(erros.map((e) => e.avisa), [true]);
@@ -219,4 +219,6 @@ test('a parte entra no branch da entrega, e só a entrega vai ao principal', () 
   assert.deepEqual(regras({ ...pr, commits: [`Botão ${T}`, `Outro ${outro}`] }), []);
   assert.deepEqual(regras({ ...pr, commits: [`Botão ${T}`, 'Outro T-20300101-9'] }), ['numeros_diferentes']);
   assert.deepEqual(regras({ commits: [`Botão ${T}`, `Outro ${outro}`] }), ['numeros_diferentes']);
+  // Cada número que ela leva também não pode ter fechado antes.
+  assert.deepEqual(regras({ ...pr, fecharam: [[outro, 'no pull request 9']] }), ['trabalho_ja_fechado']);
 });

@@ -92,7 +92,7 @@ export function numeroNoCodigo({ arquivo, texto }) {
 // A recusa diz o que fazer, e não só o que está errado.
 const separar = (alvo) => `um pull request por trabalho: abra outro para ${alvo}, com o branch e a linha dele`;
 
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave, cabeca, noPrincipal = true }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fecharam = [], chave, cabeca, noPrincipal = true }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -157,7 +157,11 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   else if (linha.contado && !(cabeca ?? '').startsWith(linha.contado)) erro('mudou_depois_da_conta', `o que se contou foi o ${linha.contado.slice(0, 7)}: a linha se pede de novo`);
   else if (daPagina && !linha.contado && !linha.livre && !linha.parte) erro('tamanho_sem_conta', `muda ${daPagina}, e a linha não diz a conta do tamanho: peça-a de novo`);
 
-  if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
+  // O próprio número e cada um dos que a entrega leva.
+  for (const [n, onde] of fecharam) {
+    const falta = n === linha.numero ? `${n} já fechou, ${onde}: pegue número novo` : `${n}, que esta entrega leva, já fechou, ${onde}: tire-o da entrega e peça a linha de novo`;
+    erros.push({ regra: 'trabalho_ja_fechado', falta, avisa: Boolean(linha.fechadoAvisa) });
+  }
 
   const solto = codigo.find((l) => numeroNoCodigo(l));
   if (solto) {
@@ -177,4 +181,12 @@ export function resumir(erros, linha) {
     ? `Falta (${faltas.map((e) => e.regra).join(', ')}): ${faltas.map((e) => e.falta).join('; ')}`
     : [`${linha.numero} confere`, ...erros.map((e) => `aviso: ${e.falta}`)].join('; ');
   return dito.length <= 140 ? dito : `${dito.slice(0, 137)}...`;
+}
+
+// O sinal é um só por commit: com mais de um pull request aberto nele, um que falta segura todos. Sem nenhum, não há verde.
+export function pior(vistos) {
+  const ruim = vistos.find(({ erros }) => erros.some((e) => !e.avisa));
+  const este = ruim ?? vistos[0];
+  if (!este) return { state: 'error', description: 'Nenhum pull request conferido' };
+  return { state: ruim ? 'failure' : 'success', description: (vistos.length > 1 ? `Pull request ${este.pr}: ${este.dito}` : este.dito).slice(0, 140) };
 }
