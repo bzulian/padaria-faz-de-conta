@@ -27,7 +27,8 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10 }, 10), 'fornada a partir das 6:30');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10 }, 10), 'fornada a partir das 6h30');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '7:00', restam: 10 }, 10), 'fornada a partir das 7h');
   assert.equal(detalhar({ tipo: 'bebida', restam: 60 }, 10), '');
 });
 

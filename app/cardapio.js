@@ -5,6 +5,11 @@ export function formatarPreco(centavos) {
   return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',');
 }
 
+// A hora em palavras, como 7h ou 8h30.
+export function dizerHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
+}
+
 export function acabou(item) {
   return item.restam === 0;
 }
@@ -42,7 +47,7 @@ export function porPreco(cardapio, ordem) {
 // Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item, avisarComMenosDe) {
   if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'só resta 1' : `só restam ${item.restam}`;
-  return item.fornada ? `fornada a partir das ${item.fornada}` : '';
+  return item.fornada ? `fornada a partir das ${dizerHora(item.fornada)}` : '';
 }
 
 export function procurar(cardapio, id) {

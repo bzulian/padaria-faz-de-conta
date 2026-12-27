@@ -1,5 +1,5 @@
 // O pedido: um mapa de id do item para a quantidade.
-import { formatarPreco, procurar } from './cardapio.js';
+import { dizerHora, formatarPreco, procurar } from './cardapio.js';
 
 export function adicionar(pedido, cardapio, id) {
   const item = procurar(cardapio, id);
@@ -86,7 +86,7 @@ export function horasDeRetirada({ das, ate, minutos, fechada }) {
 // O horário em palavras, com os mesmos dados da retirada: aberta das 6h às 11h, aberta das 7h30 às 11h, ou hoje não abre.
 export function dizerHorario({ das, ate, fechada }) {
   if (fechada) return 'hoje não abre';
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
+  const [abre, fecha] = [das, ate].map(dizerHora);
   return `aberta das ${abre} às ${fecha}`;
 }
 
