@@ -47,6 +47,8 @@ article li, .soma { justify-content: space-between; gap: .75rem; padding: .55rem
 article li span + span { text-align: right; overflow-wrap: anywhere; }
 .soma { display: flex; align-items: center; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .soma strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+#dia { margin-top: .75rem; }
+#dia[hidden] { display: none; }
 article h2 { font-size: 1.15rem; letter-spacing: -.01em; }
 @media screen { article :is(header, footer) { display: none; } }
 /* No papel, com algo no pedido, sai só o pedido, com o nome da padaria no alto. Sem pedido, sai a página, como antes. */
@@ -65,7 +67,7 @@ article h2 { font-size: 1.15rem; letter-spacing: -.01em; }
 /* No balcão, cada pedido sai na sua folha. */
 @media print {
   .balcao main { min-height: 0; padding-block: 0; }
-  .balcao main:has(article) > header { display: none; }
+  .balcao main:has(article) > header, #dia { display: none; }
   .balcao main, #feitos { display: block; }
   article { padding-top: 1rem; break-after: page; }
   article:last-child { break-after: auto; }

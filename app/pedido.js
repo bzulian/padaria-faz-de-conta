@@ -41,6 +41,12 @@ export function somar(pedido, cardapio) {
   );
 }
 
+// O total do dia, em centavos, dos pedidos guardados. Sem pedido, ou com algum guardado sem os centavos, não há total a dizer.
+export function somarDia(pedidos) {
+  if (pedidos.length === 0 || !pedidos.every(({ centavos }) => Number.isInteger(centavos))) return undefined;
+  return pedidos.reduce((total, { centavos }) => total + centavos, 0);
+}
+
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }

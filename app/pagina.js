@@ -137,7 +137,7 @@ const filtro = document.createElement('select');
 filtro.id = 'tipo';
 filtro.ariaLabel = 'Mostrar por tipo';
 filtro.append(
-  new Option('Tudo', ''),
+  new Option('Todos', ''),
   ...tipos(cardapio).map((tipo) => new Option(tipo[0].toUpperCase() + tipo.slice(1), tipo)),
 );
 const ordem = document.createElement('select');
@@ -189,7 +189,8 @@ imprimir.addEventListener('click', () => {
   if (!nome.reportValidity() || !hora.reportValidity()) return;
   guardado ??= Date.now();
   const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
-  gravarPedido({ id: guardado, linhas, total: formatarPreco(somar(pedido, cardapio)) });
+  const centavos = somar(pedido, cardapio);
+  gravarPedido({ id: guardado, linhas, centavos, total: formatarPreco(centavos) });
   window.print();
 });
 nome.addEventListener('input', () => { guardado = undefined; });
