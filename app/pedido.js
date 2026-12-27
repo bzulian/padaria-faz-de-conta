@@ -10,6 +10,12 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Tira um. O item que chega a zero sai do pedido, e não vai para a folha.
+export function tirar(pedido, id) {
+  const { [id]: quantidade = 0, ...resto } = pedido;
+  return quantidade > 1 ? { ...pedido, [id]: quantidade - 1 } : resto;
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {
@@ -35,6 +41,15 @@ export function somar(pedido, cardapio) {
   );
 }
 
+// Quanto o total mostra no meio da contagem: `parte` vai de 0 a 1, e o valor é sempre em centavos inteiros.
+export function contarAte(valor, parte) {
+  return Math.round(valor * Math.min(Math.max(parte, 0), 1));
+}
+
+export function ganhaCafe(centavos, { cafeAcimaDe }) {
+  return centavos > cafeAcimaDe;
+}
+
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
@@ -54,8 +69,26 @@ export function horasDeRetirada({ das, ate, minutos }) {
 
 // O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
 export function dizerHorario({ das, ate }) {
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
-  return `das ${abre} às ${fecha}`;
+  return `das ${falarHora(das)} às ${falarHora(ate)}`;
+}
+
+function falarHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
+}
+
+export function dizerConvite({ das }) {
+  return `Volte amanhã, a partir das ${falarHora(das)}`;
+}
+
+// O dia por extenso, sem o «-feira», para caber numa linha com o horário: Segunda, 5 de janeiro.
+export function dizerData(agora) {
+  const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', '');
+  return data[0].toUpperCase() + data.slice(1);
+}
+
+// Aberta do instante em que abre ao instante em que fecha, contando os dois, como a hora de retirar.
+export function dizerSeAbriu({ das, ate }, agora) {
+  return momentoDe(das, agora) <= agora && !jaPassou(ate, agora) ? 'aberto agora' : 'fechado';
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.

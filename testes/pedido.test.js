@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar } from '../app/pedido.js';
+import {
+  adicionar, contar, contarAte, dizerConvite, dizerData, dizerHorario, dizerPedidos, dizerSeAbriu,
+  ganhaCafe, horasDeRetirada, jaPassou, listar, montarFolha, somar, tirar,
+} from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -49,6 +52,27 @@ test('recusa mais do que resta e o que acabou', () => {
   assert.throws(() => adicionar({}, cardapio, 'suco'), /Só restam 0 de Suco/);
 });
 
+test('tirar desconta um, e o último some do pedido', () => {
+  const antes = { pao: 2, cafe: 1 };
+  assert.deepEqual(tirar(antes, 'pao'), { pao: 1, cafe: 1 });
+  assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
+  assert.deepEqual(tirar(antes, 'suco'), antes);
+  assert.deepEqual(antes, { pao: 2, cafe: 1 });
+});
+
+test('o café é de quem passa de R$ 50; R$ 50 em ponto não ganha', async () => {
+  const avisos = JSON.parse(await readFile(new URL('../dados/avisos.json', import.meta.url), 'utf8'));
+  assert.equal(ganhaCafe(5000, avisos), false);
+  assert.equal(ganhaCafe(5001, avisos), true);
+});
+
+test('a contagem vai de zero ao valor, sempre em centavos inteiros', () => {
+  assert.equal(contarAte(715, 0), 0);
+  assert.equal(contarAte(715, 0.5), 358);
+  assert.equal(contarAte(715, 1), 715);
+  assert.equal(contarAte(715, 1.2), 715);
+});
+
 test('adicionar não muda o pedido que recebeu', () => {
   const antes = { pao: 1 };
   adicionar(antes, cardapio, 'pao');
@@ -66,6 +90,25 @@ test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   assert.equal(dizerHorario(retirada), 'das 6h às 11h');
   assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'das 7h30 às 10h');
+});
+
+test('o convite do rodapé segue a hora de abrir', () => {
+  assert.equal(dizerConvite({ das: '6:00' }), 'Volte amanhã, a partir das 6h');
+  assert.equal(dizerConvite({ das: '7:30' }), 'Volte amanhã, a partir das 7h30');
+});
+
+test('a data vem por extenso, sem o «-feira»', () => {
+  assert.equal(dizerData(new Date(2026, 0, 5, 8)), 'Segunda, 5 de janeiro');
+  assert.equal(dizerData(new Date(2026, 11, 26, 23)), 'Sábado, 26 de dezembro');
+});
+
+test('está aberto da hora de abrir à de fechar, contando as duas', () => {
+  const retirada = { das: '6:00', ate: '11:00' };
+  const as = (...hora) => dizerSeAbriu(retirada, new Date(2026, 0, 5, ...hora));
+  assert.equal(as(5, 59), 'fechado');
+  assert.equal(as(6, 0), 'aberto agora');
+  assert.equal(as(11, 0), 'aberto agora');
+  assert.equal(as(11, 0, 1), 'fechado');
 });
 
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {
