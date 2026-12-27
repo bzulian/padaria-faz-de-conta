@@ -81,7 +81,7 @@ function desenharItem(item) {
   // O que acabou ocupa uma linha só, apagada, e não se pode pedir.
   if (acabou(item)) {
     botao.disabled = true;
-    preco.textContent = 'Volta amanhã';
+    preco.textContent = 'Amanhã tem mais';
     botao.append(nome, preco);
     return linha;
   }
