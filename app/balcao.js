@@ -5,8 +5,6 @@ const quantos = document.querySelector('#quantos');
 const todos = document.querySelector('#todos');
 const feitos = document.querySelector('#feitos');
 const modelo = document.querySelector('#modelo');
-// A prova grava e apaga no aparelho, e isso avisa as outras abas: basta uma vez, ao abrir.
-const guarda = podeGuardar();
 let virada;
 
 function desenharLinha(partes) {
@@ -30,7 +28,8 @@ function desenharFeito({ linhas, total }) {
 function desenhar() {
   const pedidos = lerPedidos();
   const conta = pedidos.length === 0 ? 'Nenhum pedido hoje' : pedidos.length === 1 ? '1 pedido hoje' : `${pedidos.length} pedidos hoje`;
-  quantos.textContent = guarda ? conta : `${conta}. Este aparelho não está deixando guardar pedidos.`;
+  // A prova se repete a cada desenho, porque o aparelho pode parar de guardar com a página aberta.
+  quantos.textContent = podeGuardar() ? conta : `${conta}. Este aparelho não está deixando guardar pedidos.`;
   todos.hidden = pedidos.length === 0;
   feitos.replaceChildren(...pedidos.map(desenharFeito));
   // À meia-noite, os pedidos do dia saem da tela e do aparelho.
