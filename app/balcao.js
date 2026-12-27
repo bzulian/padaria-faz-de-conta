@@ -1,5 +1,5 @@
 // A página do balcão: os pedidos feitos hoje neste aparelho, e um toque para imprimir todos.
-import { lerPedidos, mudouPedidos, podeGuardar } from './lembrar.js';
+import { comecarTurno, lerPedidos, mudouPedidos, podeGuardar } from './lembrar.js';
 
 const quantos = document.querySelector('#quantos');
 const todos = document.querySelector('#todos');
@@ -27,7 +27,7 @@ function desenharFeito({ linhas, total }) {
 
 function desenhar() {
   const pedidos = lerPedidos();
-  const conta = pedidos.length === 0 ? 'Nenhum pedido hoje' : pedidos.length === 1 ? '1 pedido hoje' : `${pedidos.length} pedidos hoje`;
+  const conta = pedidos.length === 0 ? 'Nenhum pedido ainda' : pedidos.length === 1 ? '1 pedido hoje' : `${pedidos.length} pedidos hoje`;
   // A prova se repete a cada desenho, porque o aparelho pode parar de guardar com a página aberta.
   quantos.textContent = podeGuardar() ? conta : `${conta}. Este aparelho não está deixando guardar pedidos.`;
   todos.hidden = pedidos.length === 0;
@@ -40,6 +40,7 @@ function desenhar() {
   virada = setTimeout(desenhar, amanha - new Date());
 }
 
+comecarTurno();
 desenhar();
 // Um pedido novo, feito em outra aba, entra sozinho; e o aparelho que dormiu confere de novo ao voltar.
 window.addEventListener('storage', (aviso) => { if (mudouPedidos(aviso)) desenhar(); });
