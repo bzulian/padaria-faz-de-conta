@@ -30,5 +30,35 @@
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
+  <script>
+    // Uma frase por dia e outra por mês, ao lado do nome.
+    const frases = [
+      'dia de descanso',
+      'broa fresca',
+      'sonho de creme',
+      'pão na chapa',
+      'bolo da casa',
+      'café coado',
+      'mesa cheia',
+    ];
+    const meses = [
+      'frio de janeiro',
+      'folia',
+      'águas de março',
+      'páscoa',
+      'mãe em casa',
+      'festa junina',
+      'férias',
+      'ventania',
+      'primavera',
+      'criança',
+      'feriado',
+      'natal',
+    ];
+    const lado = document.createElement('span');
+    lado.textContent = ` · ${frases[new Date().getDay()]}`;
+    lado.title = meses[new Date().getMonth()];
+    document.querySelector('h1').append(lado);
+  </script>
 </body>
 </html>
