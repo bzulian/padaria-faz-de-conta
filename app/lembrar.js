@@ -50,6 +50,15 @@ export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
   }
 }
 
+// O balcão abre limpo, para começar o turno.
+export function comecarTurno(abrir = doNavegador) {
+  try {
+    abrir().removeItem(PEDIDOS);
+  } catch {
+    // Sem acesso ao aparelho, não há o que limpar.
+  }
+}
+
 // O navegador avisa as outras abas de tudo o que muda no aparelho. Só interessam os pedidos, ou tudo apagado de uma vez (sem chave).
 export function mudouPedidos({ key }) {
   return key === PEDIDOS || key === null;
