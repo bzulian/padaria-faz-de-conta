@@ -47,6 +47,7 @@ test('recusa mais do que resta e o que acabou', () => {
   const pedido = { pao: 2 };
   assert.throws(() => adicionar(pedido, cardapio, 'pao'), /Só restam 2 de Pão/);
   assert.throws(() => adicionar({}, cardapio, 'suco'), /Só restam 0 de Suco/);
+  assert.throws(() => adicionar({ pao: 1 }, [{ id: 'pao', nome: 'Pão', restam: 1 }], 'pao'), /Só resta 1 de Pão/);
 });
 
 test('adicionar não muda o pedido que recebeu', () => {
