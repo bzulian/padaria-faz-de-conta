@@ -10,8 +10,8 @@ const T = 'T-20300101-7';
 const R = 'R-20300101-1';
 const REPOSITORIO = 'alguem/padaria';
 
-function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, dizSeFecha, leitura, repositorio = REPOSITORIO } = {}) {
-  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa', dizSeFecha && 'diz se fecha', leitura].filter(Boolean);
+function linha({ numero = T, branch = `${T}-limpar`, ramo, nome, livre, avisa, fechadoAvisa, dizSeFecha, leitura, marcas = [], repositorio = REPOSITORIO } = {}) {
+  const extras = [livre && 'mexe na conferência', avisa && 'princípio só avisa', fechadoAvisa && 'fechado só avisa', dizSeFecha && 'diz se fecha', leitura, ...marcas].filter(Boolean);
   const texto = ['trabalho-1', repositorio, numero, branch, ramo ?? '-', nome ?? '-', extras.join(', ') || '-'].join('\n');
   const assinatura = sign(null, Buffer.from(texto), par.privateKey).toString('base64url');
   return `Trabalho: ${[numero, ramo, nome, ...extras, assinatura].filter(Boolean).join(' · ')}`;
@@ -212,13 +212,33 @@ test('a parte entra no branch da entrega, e só a entrega vai ao principal', () 
   assert.deepEqual(regras({ descricao: parte }), ['parte_no_principal']);
   assert.deepEqual(regras({ descricao: parte, noPrincipal: false, arquivos: ['index.html'] }), []);
   // A entrega traz os commits das partes que a linha assinada diz, e só delas.
-  const extras = `leva ${outro} · relatado aaa1111`;
-  const texto = ['trabalho-1', REPOSITORIO, T, `${T}-limpar`, '-', '-', `leva ${outro}, relatado aaa1111`].join('\n');
-  const leva = `Trabalho: ${T} · ${extras} · ${sign(null, Buffer.from(texto), par.privateKey).toString('base64url')}\nFecha ${T}`;
+  const leva = `${linha({ marcas: [`leva ${outro}`, 'relatado aaa1111'] })}\nFecha ${T}`;
   const pr = { descricao: leva, cabeca: 'aaa1111bcd' };
   assert.deepEqual(regras({ ...pr, commits: [`Botão ${T}`, `Outro ${outro}`] }), []);
   assert.deepEqual(regras({ ...pr, commits: [`Botão ${T}`, 'Outro T-20300101-9'] }), ['numeros_diferentes']);
   assert.deepEqual(regras({ commits: [`Botão ${T}`, `Outro ${outro}`] }), ['numeros_diferentes']);
   // Cada número que ela leva também não pode ter fechado antes.
   assert.deepEqual(regras({ ...pr, fecharam: [[outro, 'no pull request 9']] }), ['trabalho_ja_fechado']);
+});
+
+test('a linha que leva outros trabalhos não abre outra porta', () => {
+  const [outro, alheio] = ['T-20300101-8', 'T-20300101-9'];
+  const pr = (marcas, mais = {}) => regras({ descricao: `${linha({ marcas })}\nFecha ${T}`, cabeca: 'aaa1111bcd', commits: [`Botão ${T}`, `Outro ${outro}`], ...mais });
+  const relatado = 'relatado aaa1111';
+  assert.deepEqual(pr([`leva ${outro}`, relatado]), []);
+  // O próprio número na lista do que leva não o tira da conta: o alheio continua sobrando, no commit ou no título.
+  for (const leva of [`leva ${T}`, `leva ${T}+${outro}`, `leva ${outro}+${T}`]) {
+    assert.deepEqual(pr([leva, relatado], { commits: [`Botão ${T}`, `Outro ${alheio}`] }), ['numeros_diferentes'], leva);
+    assert.deepEqual(pr([leva, relatado], { commits: [`Outro ${alheio}`] }), ['numeros_diferentes'], leva);
+    assert.deepEqual(pr([leva, relatado], { commits: [], titulo: `Botão (${alheio})` }), ['numeros_diferentes'], leva);
+  }
+  // Quem leva outros só passa com o relatório do mesmo código, mesmo com a conta feita ou com a marca que mexe na conferência.
+  for (const mais of [[], ['contado aaa1111'], ['lido aaa1111'], ['contado aaa1111', 'lido aaa1111'], ['mexe na conferência'], ['diz se fecha']]) {
+    assert.deepEqual(pr([...mais, `leva ${outro}`]), ['entrega_sem_relatorio'], mais.join());
+  }
+  assert.deepEqual(pr([`leva ${outro}`, 'relatado bbb2222']), ['mudou_depois_do_relatorio']);
+  assert.deepEqual(pr([`leva ${outro}`, 'entrega, sem leitura']), ['entrega_sem_leitura']);
+  // O título traz o número da própria entrega, e não só o de uma parte.
+  assert.deepEqual(pr([`leva ${outro}`, relatado], { titulo: `Botão (${outro})` }), ['titulo_sem_numero']);
+  assert.deepEqual(pr([`leva ${outro}`, relatado], { titulo: `Botão (${T}, ${outro})` }), []);
 });

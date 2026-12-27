@@ -103,8 +103,8 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   const linha = lerLinha(descricao);
   const vistos = lugares.map(([onde, texto]) => [onde, achar(texto, TRABALHO)]);
   if (linha.numero) vistos.push(['a linha Trabalho', [linha.numero]]);
-  // A entrega traz os commits das partes: o número delas está na linha assinada.
-  const numeros = [...new Set(vistos.flatMap(([, achados]) => achados))].filter((n) => !linha.leva?.includes(n));
+  // A entrega traz os commits das partes: o número delas está na linha assinada. O dela própria conta sempre, mesmo que a linha diga que o leva.
+  const numeros = [...new Set(vistos.flatMap(([, achados]) => achados))].filter((n) => n === linha.numero || !linha.leva?.includes(n));
   const ramos = [...new Set(lugares.flatMap(([, texto]) => achar(texto, RAMO)))];
 
   if (deFora) erro('de_fora', 'o pull request vem de outro repositório');
@@ -114,7 +114,7 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     const onde = vistos.filter(([, achados]) => achados.length).map(([lugar, achados]) => `${lugar}: ${achados.join(', ')}`);
     const outros = numeros.filter((n) => n !== (linha.numero || numeros[0]));
     erro('numeros_diferentes', `${separar(outros.join(' e '))}. Há mais de um número (${onde.join('; ')})`);
-  } else if (!vistos[1][1].length) {
+  } else if (!vistos[1][1].includes(numeros[0])) {
     erro('titulo_sem_numero', `falta ${numeros[0]} no título`);
   }
 
@@ -149,6 +149,7 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   if (linha.semRelatorio) erro('entrega_sem_relatorio', `falta o relatório desta entrega; depois dele, a linha se pede de novo`);
   else if (linha.entregaSemLeitura) erro('entrega_sem_leitura', 'outra conversa ainda lê esta entrega; depois dela, a linha se pede de novo');
   else if (linha.esperaResposta) erro('entrega_espera_resposta', 'esta entrega é crítica e espera a resposta do dono; depois dela, a linha se pede de novo');
+  else if (linha.leva?.length && !linha.relatado) erro('entrega_sem_relatorio', `a linha leva ${linha.leva.join(' e ')} e não diz o relatório: peça-a de novo`);
   else if (linha.relatado && !(cabeca ?? '').startsWith(linha.relatado)) erro('mudou_depois_do_relatorio', `o que se relatou foi o ${linha.relatado.slice(0, 7)}: relate o código novo`);
 
   // O que muda a página, e o trabalho que segue uma regra de tamanho, só juntam o código que a lista contou, ou a que o dono já respondeu.
