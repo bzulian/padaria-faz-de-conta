@@ -44,3 +44,7 @@ Na terça também, às 7h.
 Na quinta também, às 7h.
 
 Na sexta também, às 7h.
+
+No alto da página, o dia da semana vem sem “-feira”: segunda, terça, quarta, quinta, sexta.
+
+No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”.
