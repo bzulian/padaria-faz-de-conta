@@ -74,8 +74,8 @@ test('o preço tem sempre duas casas', () => {
 });
 
 test('com menos que o limite, o aviso entra no lugar da fornada', () => {
-  assert.equal(detalhar({ fornada: '6:30', restam: 9 }, 10), 'restam só 9');
-  assert.equal(detalhar({ restam: 1 }, 10), 'resta só 1');
+  assert.equal(detalhar({ fornada: '6:30', restam: 9 }, 10), 'só restam 9');
+  assert.equal(detalhar({ restam: 1 }, 10), 'só resta 1');
 });
 
 test('o primeiro vai para a frente, menos quando acabou', () => {
