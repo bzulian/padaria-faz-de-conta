@@ -17,6 +17,8 @@ const LIDO = /^lido ([0-9a-f]{7,40})$/;
 const CONTADO = /^contado ([0-9a-f]{7,40})$/;
 const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA, PRINCIPIOS_SEM_LEITURA, SEM_CONTA];
 const eMarca = (parte) => MARCAS.includes(parte) || LIDO.test(parte ?? '') || CONTADO.test(parte ?? '');
+// O que ninguém vê na página: os testes, a documentação e a própria conferência.
+const FORA_DA_PAGINA = /^(?:testes?|docs?|\.github)\/|\.md$|(?:^|\/)\.git/i;
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
 // O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
 const LIVRES = ['0', '1'];
@@ -135,9 +137,11 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   else if (linha.principiosSemLeitura) erro('principios_sem_leitura', `outra conversa ainda confere os princípios de ${linha.numero}; depois dela, a linha se pede de novo`);
   else if (linha.lido && !(cabeca ?? '').startsWith(linha.lido)) erro('mudou_depois_da_leitura', `o que se leu foi o ${linha.lido.slice(0, 7)}: o mesmo leitor olha o que mudou`);
 
-  // O trabalho que segue uma regra de tamanho só junta o código que a lista contou, ou a que o dono já respondeu.
+  // O que muda a página, e o trabalho que segue uma regra de tamanho, só juntam o código que a lista contou, ou a que o dono já respondeu.
+  const daPagina = arquivos.find((nome) => !FORA_DA_PAGINA.test(nome));
   if (linha.semConta) erro('tamanho_sem_conta', `falta a conta do tamanho de ${linha.numero}, ou a resposta do dono; depois, a linha se pede de novo`);
   else if (linha.contado && !(cabeca ?? '').startsWith(linha.contado)) erro('mudou_depois_da_conta', `o que se contou foi o ${linha.contado.slice(0, 7)}: a linha se pede de novo`);
+  else if (daPagina && !linha.contado && !linha.livre) erro('tamanho_sem_conta', `muda ${daPagina}, e a linha não diz a conta do tamanho: peça-a de novo`);
 
   if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
 
