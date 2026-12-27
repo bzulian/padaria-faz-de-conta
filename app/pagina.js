@@ -47,7 +47,7 @@ desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : 'Total';
+  itens.textContent = quantos === 0 ? 'Toque num item para começar' : 'Total';
   total.textContent = formatarPreco(somar(pedido, cardapio));
   imprimir.hidden = quantos === 0;
   desenharLista();
@@ -81,7 +81,7 @@ function desenharItem(item) {
   // O que acabou ocupa uma linha só, apagada, e não se pode pedir.
   if (acabou(item)) {
     botao.disabled = true;
-    preco.textContent = 'Amanhã tem mais';
+    preco.textContent = 'Volta amanhã';
     botao.append(nome, preco);
     return linha;
   }
