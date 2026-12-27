@@ -1,6 +1,6 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
-import { gravarEscolha, lerEscolha } from './lembrar.js';
+import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from './lembrar.js';
 import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar, tirar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
@@ -13,6 +13,8 @@ const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
 const nome = document.querySelector('#nome');
 let pedido = {};
+// O pedido já guardado para o balcão. Imprimir de novo o troca; outro nome, ou esvaziar, começa outro.
+let guardado;
 const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
 document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
@@ -164,13 +166,22 @@ desenharPedido();
 // O ano vem do relógio do aparelho: vira sozinho, sem número para guardar.
 document.querySelector('#ano').textContent = ` · ${new Date().getFullYear()}`;
 window.addEventListener('beforeprint', desenharFolha);
+// Ler já apaga os pedidos de ontem, mesmo que ninguém abra a página do balcão.
+lerPedidos();
 // Falta o nome ou a hora: o próprio navegador aponta o campo e diz o que preencher.
 imprimir.addEventListener('click', () => {
   desenharHoras();
-  if (nome.reportValidity() && hora.reportValidity()) window.print();
+  if (!nome.reportValidity() || !hora.reportValidity()) return;
+  guardado ??= Date.now();
+  const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
+  const guardou = gravarPedido({ id: guardado, linhas, total: formatarPreco(somar(pedido, cardapio)) });
+  window.print();
+  if (!guardou) itens.textContent = 'O balcão não guardou este pedido';
 });
+nome.addEventListener('input', () => { guardado = undefined; });
 document.querySelector('#limpar').addEventListener('click', () => {
   pedido = {};
+  guardado = undefined;
   hora.value = '';
   nome.value = '';
   desenharPedido();

@@ -38,6 +38,17 @@ li .menos { flex: none; display: block; width: 2.75rem; padding: 0; border-left:
 footer { color: var(--suave); font-size: .875rem; text-align: center; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
 #folha { display: none; }
+/* A página do balcão. */
+.balcao main > header { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+#todos { grid-area: 1 / 2 / span 2; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--suave); border-radius: .75rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+#feitos, article { display: grid; gap: .75rem; }
+article + article { margin-top: .5rem; }
+article li, .soma { justify-content: space-between; gap: .75rem; padding: .55rem .9rem; break-inside: avoid; }
+article li span + span { text-align: right; overflow-wrap: anywhere; }
+.soma { display: flex; align-items: center; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
+.soma strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+article h2 { font-size: 1.15rem; letter-spacing: -.01em; }
+@media screen { article :is(header, footer) { display: none; } }
 /* No papel, com algo no pedido, sai só o pedido, com o nome da padaria no alto. Sem pedido, sai a página, como antes. */
 @media print {
   :root { color-scheme: light; }
@@ -50,6 +61,15 @@ footer { color: var(--suave); font-size: .875rem; text-align: center; }
     .pedido { position: static; margin-top: 0; justify-content: space-between; }
     .pedido::before { content: 'Total'; }
   }
+}
+/* No balcão, cada pedido sai na sua folha. */
+@media print {
+  .balcao main { min-height: 0; padding-block: 0; }
+  .balcao main:has(article) > header { display: none; }
+  .balcao main, #feitos { display: block; }
+  article { padding-top: 1rem; break-after: page; }
+  article:last-child { break-after: auto; }
+  article + article { margin-top: 0; }
 }
 /* Horário: das 6h às 11h. */
 /* Da padaria. */

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balcão · Padaria Faz de Conta</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="balcao">
+  <main>
+    <header>
+      <h1>Pedidos do dia</h1>
+      <p id="quantos" role="status"></p>
+      <button type="button" id="todos">Imprimir todos</button>
+    </header>
+    <div id="feitos"></div>
+  </main>
+  <!-- Cada pedido, igual à folha que o freguês imprime. Na tela, o alto e o pé ficam escondidos. -->
+  <template id="modelo">
+    <article>
+      <header>
+        <h2>Padaria Faz de Conta</h2>
+        <p>Uma padaria inventada. Nada aqui está à venda.</p>
+      </header>
+      <ul></ul>
+      <p class="soma">Total <strong></strong></p>
+      <footer>
+        <p>Volte sempre</p>
+        <p>Rua do Faz de Conta, 0<span class="ano"></span></p>
+      </footer>
+    </article>
+  </template>
+  <script type="module" src="app/balcao.js"></script>
+</body>
+</html>

@@ -22,3 +22,31 @@ export function gravarEscolha(escolha, abrir = doNavegador) {
     // Sem lugar para guardar, a escolha vale só até fechar a página.
   }
 }
+
+// Os pedidos feitos hoje neste aparelho, para o balcão imprimir. Valem só para o dia: os de outro dia se apagam aqui.
+const PEDIDOS = 'pedidos-do-dia';
+
+export function lerPedidos(agora = new Date(), abrir = doNavegador) {
+  try {
+    const guardado = JSON.parse(abrir().getItem(PEDIDOS));
+    if (guardado?.dia === agora.toDateString() && Array.isArray(guardado.pedidos)) return guardado.pedidos;
+    if (guardado) abrir().removeItem(PEDIDOS);
+  } catch {
+    // Como na escolha: sem acesso, ou com o texto estragado, é o mesmo que não ter nada.
+  }
+  return [];
+}
+
+// O pedido impresso de novo, com o mesmo `id`, troca o que estava guardado. Devolve se conseguiu guardar.
+export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
+  const antes = lerPedidos(agora, abrir);
+  const pedidos = antes.some(({ id }) => id === novo.id)
+    ? antes.map((feito) => (feito.id === novo.id ? novo : feito))
+    : [...antes, novo];
+  try {
+    abrir().setItem(PEDIDOS, JSON.stringify({ dia: agora.toDateString(), pedidos }));
+    return true;
+  } catch {
+    return false;
+  }
+}
