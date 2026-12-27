@@ -24,12 +24,21 @@
         <input id="nome" aria-label="Seu nome" placeholder="Seu nome" autocomplete="name" required pattern=".*\S.*" title="Escreva o seu nome">
       </div>
     </section>
-    <p>Os pedidos se retiram no balcão.</p>
     <footer>
       <p>Volte sempre</p>
       <p>Rua do Faz de Conta, 0<span id="ano"></span></p>
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
+  <script>
+    // O nome da aba diz o café de cada dia da semana.
+    const cafes = [
+      'café fresco', 'café coado',
+      'café com leite', 'café forte',
+      'café com canela', 'café gelado',
+      'café da casa',
+    ];
+    document.title += ` · ${cafes[new Date().getDay()]}`;
+  </script>
 </body>
 </html>
