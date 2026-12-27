@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Aviso da porta</title>
+<p id="aviso"></p>
+<script type="module">
+  const mesas = await (await fetch("../dados/mesas.json")).json();
+  document.getElementById("aviso").textContent = `Mesas na calçada: ${mesas.na_calcada}`;
+</script>
+</html>
