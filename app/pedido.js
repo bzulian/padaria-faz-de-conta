@@ -10,6 +10,12 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Tira um. O item que chega a zero sai do pedido.
+export function tirar(pedido, id) {
+  const { [id]: quantidade = 0, ...resto } = pedido;
+  return quantidade > 1 ? { ...pedido, [id]: quantidade - 1 } : resto;
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {

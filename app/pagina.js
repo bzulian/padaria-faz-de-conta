@@ -1,10 +1,11 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, tipos } from './cardapio.js';
+import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar, tirar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
+const regras = await (await fetch('dados/pagina.json')).json();
 const lista = document.querySelector('#lista');
 const total = document.querySelector('#total');
 const itens = document.querySelector('#itens');
@@ -12,6 +13,8 @@ const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
 const nome = document.querySelector('#nome');
 let pedido = {};
+const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
 document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
 
 // A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
@@ -44,9 +47,10 @@ desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : quantos === 1 ? '1 item' : `${quantos} itens`;
+  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : 'Total';
   total.textContent = formatarPreco(somar(pedido, cardapio));
   imprimir.hidden = quantos === 0;
+  desenharLista();
 }
 
 // Só aparece no papel: a folha de estilo a esconde na tela. Monta-se na hora de imprimir, também pelo menu do navegador.
@@ -72,6 +76,7 @@ function desenharItem(item) {
   nome.className = 'nome';
   nome.textContent = item.nome;
   linha.append(botao);
+  botao.dataset.toque = `mais ${item.id}`;
   const preco = document.createElement('span');
   // O que acabou ocupa uma linha só, apagada, e não se pode pedir.
   if (acabou(item)) {
@@ -82,7 +87,8 @@ function desenharItem(item) {
   }
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
-  detalhe.textContent = detalhar(item);
+  const quantidade = pedido[item.id] ?? 0;
+  detalhe.textContent = quantidade ? `${quantidade} no pedido` : detalhar(item, regras.avisarComMenosDe);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);
@@ -94,6 +100,19 @@ function desenharItem(item) {
       itens.textContent = erro.message;
     }
   });
+  if (quantidade) {
+    const menos = document.createElement('button');
+    menos.type = 'button';
+    menos.className = 'menos';
+    menos.dataset.toque = `menos ${item.id}`;
+    menos.textContent = '−';
+    menos.ariaLabel = `Tirar um: ${item.nome}`;
+    menos.addEventListener('click', () => {
+      pedido = tirar(pedido, item.id);
+      desenharPedido();
+    });
+    linha.append(menos);
+  }
   return linha;
 }
 
@@ -118,8 +137,15 @@ escolhas.append(filtro, ordem);
 lista.before(escolhas);
 
 function desenharLista() {
+  const tocado = lista.contains(document.activeElement) ? document.activeElement.dataset.toque : '';
+  const agora = new Date();
+  // Quem escolheu a ordem por preço fica com ela, mesmo de manhã.
+  const manha = !ordem.value && agora < momentoDe(regras.manhaAte, agora);
   const visiveis = acabouNoFim(porPreco(doTipo(cardapio, filtro.value), ordem.value));
-  lista.replaceChildren(...visiveis.map(desenharItem));
+  lista.replaceChildren(...(manha ? primeiro(visiveis, regras.primeiroDeManha) : visiveis).map(desenharItem));
+  // A lista é refeita a cada toque: quem usa o teclado continua onde estava, ou no item, se o botão de menos saiu.
+  const achar = (toque) => [...lista.querySelectorAll('button')].find((botao) => botao.dataset.toque === toque);
+  if (tocado) (achar(tocado) ?? achar(tocado.replace('menos', 'mais')))?.focus();
 }
 
 function trocarEscolha() {
@@ -134,7 +160,6 @@ filtro.value = escolha.tipo;
 ordem.value = escolha.ordem;
 filtro.addEventListener('change', trocarEscolha);
 ordem.addEventListener('change', trocarEscolha);
-desenharLista();
 desenharPedido();
 // O ano vem do relógio do aparelho: vira sozinho, sem número para guardar.
 document.querySelector('#ano').textContent = ` · ${new Date().getFullYear()}`;

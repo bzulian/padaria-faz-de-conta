@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -33,7 +33,7 @@ test('a folha traz nome, hora de retirada e itens, nesta ordem', () => {
     ['Nome', 'Freguês Inventado'],
     ['Hora de retirada', '8:30'],
     ['1 × Café', 'R$ 4,75'],
-    ['2 × Pão', 'R$ 2,4'],
+    ['2 × Pão', 'R$ 2,40'],
   ]);
 });
 
@@ -102,4 +102,12 @@ test('os pedidos dos dados são números inteiros, em horas que se pode escolher
     assert.ok(horas.includes(hora), hora);
     assert.ok(Number.isInteger(quantos) && quantos >= 0, hora);
   }
+});
+
+test('tirar diminui um, e o último sai do pedido', () => {
+  const antes = { pao: 2, cafe: 1 };
+  assert.deepEqual(tirar(antes, 'pao'), { pao: 1, cafe: 1 });
+  assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
+  assert.deepEqual(tirar(antes, 'suco'), antes);
+  assert.deepEqual(antes, { pao: 2, cafe: 1 });
 });
