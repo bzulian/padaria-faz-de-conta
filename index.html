@@ -26,41 +26,10 @@
     </section>
     <footer>
       <p>Volte sempre</p>
+      <p>Sopa do dia: legumes</p>
       <p>Rua do Faz de Conta, 0<span id="ano"></span></p>
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
-  <script>
-    // O nome da aba diz o café de cada dia da semana, e a hora do bolo.
-    const cafes = {
-      0: {
-        nome: 'café fresco',
-      },
-      1: {
-        nome: 'café coado',
-      },
-      2: {
-        nome: 'café com leite',
-      },
-      3: {
-        nome: 'café forte',
-      },
-      4: {
-        nome: 'café com canela',
-      },
-      5: {
-        nome: 'café gelado',
-      },
-      6: {
-        nome: 'café da casa',
-      },
-    };
-    const hoje = cafes[new Date().getDay()];
-    const partes = [
-      document.title,
-      hoje.nome,
-    ];
-    document.title = partes.join(' · ');
-  </script>
 </body>
 </html>
