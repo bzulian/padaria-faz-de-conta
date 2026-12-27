@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from '../app/lembrar.js';
+import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos, podeGuardar } from '../app/lembrar.js';
 
 const opcoes = { tipo: ['pão', 'doce'], ordem: ['uma', 'outra'] };
 
@@ -50,7 +50,7 @@ const amanha = new Date(2026, 0, 6, 0, 0);
 
 test('os pedidos do dia ficam guardados na ordem em que foram feitos', () => {
   const abrir = gaveta();
-  assert.equal(gravarPedido({ id: 1, total: 'um' }, manha, abrir), true);
+  gravarPedido({ id: 1, total: 'um' }, manha, abrir);
   gravarPedido({ id: 2, total: 'dois' }, manha, abrir);
   assert.deepEqual(lerPedidos(noite, abrir), [{ id: 1, total: 'um' }, { id: 2, total: 'dois' }]);
 });
@@ -72,7 +72,9 @@ test('na virada do dia, os pedidos saem do aparelho', () => {
 
 test('sem lugar para guardar, ou com o texto estragado, não há pedido e a página segue', () => {
   const negado = () => { throw new Error('negado'); };
-  assert.equal(gravarPedido({ id: 1 }, manha, negado), false);
+  assert.doesNotThrow(() => gravarPedido({ id: 1 }, manha, negado));
+  assert.equal(podeGuardar(negado), false);
+  assert.equal(podeGuardar(gaveta()), true);
   assert.deepEqual(lerPedidos(manha, negado), []);
   for (const texto of ['{', 'null', '3', '[]', '{"dia":1}']) assert.deepEqual(lerPedidos(manha, gaveta(texto)), [], texto);
 });

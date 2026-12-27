@@ -174,9 +174,8 @@ imprimir.addEventListener('click', () => {
   if (!nome.reportValidity() || !hora.reportValidity()) return;
   guardado ??= Date.now();
   const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
-  const guardou = gravarPedido({ id: guardado, linhas, total: formatarPreco(somar(pedido, cardapio)) });
+  gravarPedido({ id: guardado, linhas, total: formatarPreco(somar(pedido, cardapio)) });
   window.print();
-  if (!guardou) itens.textContent = 'O balcão não guardou este pedido';
 });
 nome.addEventListener('input', () => { guardado = undefined; });
 document.querySelector('#limpar').addEventListener('click', () => {

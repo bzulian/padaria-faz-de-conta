@@ -37,7 +37,7 @@ export function lerPedidos(agora = new Date(), abrir = doNavegador) {
   return [];
 }
 
-// O pedido impresso de novo, com o mesmo `id`, troca o que estava guardado. Devolve se conseguiu guardar.
+// O pedido impresso de novo, com o mesmo `id`, troca o que estava guardado.
 export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
   const antes = lerPedidos(agora, abrir);
   const pedidos = antes.some(({ id }) => id === novo.id)
@@ -45,6 +45,16 @@ export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
     : [...antes, novo];
   try {
     abrir().setItem(PEDIDOS, JSON.stringify({ dia: agora.toDateString(), pedidos }));
+  } catch {
+    // O freguês imprime assim mesmo; quem avisa que não dá para guardar é a página do balcão.
+  }
+}
+
+// Guarda e apaga uma palavra, para o balcão saber se este aparelho deixa guardar.
+export function podeGuardar(abrir = doNavegador) {
+  try {
+    abrir().setItem('prova', 'prova');
+    abrir().removeItem('prova');
     return true;
   } catch {
     return false;
