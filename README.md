@@ -52,3 +52,13 @@ No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje n�
 No cardápio, quando resta pouco, o aviso diz “só restam 9”, e, quando é um, “só resta 1”.
 
 O sonho de creme custa R$ 8,50.
+
+Duas linhas do cardápio, como o freguês as lê na página: o nome, o preço e, embaixo, a linha pequena.
+
+```
+Sonho de creme               R$ 8,25
+fornada a partir das 8:30
+
+Broa de milho                R$ 6,50
+só restam 9
+```
