@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar } from '../app/pedido.js';
+import {
+  adicionar, contar, dizerConvite, dizerData, dizerHorario, dizerPedidos, estaAberta, ganhaCafe, horasDeRetirada,
+  jaPassou, listar, montarFolha, proximaMudanca, somar, tirar, totalNaSubida,
+} from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -53,6 +56,48 @@ test('adicionar não muda o pedido que recebeu', () => {
   const antes = { pao: 1 };
   adicionar(antes, cardapio, 'pao');
   assert.deepEqual(antes, { pao: 1 });
+});
+
+test('tirar leva um de cada vez, o último sai do pedido, e o pedido recebido não muda', () => {
+  const antes = { pao: 2, cafe: 1 };
+  assert.deepEqual(tirar(antes, 'pao'), { pao: 1, cafe: 1 });
+  assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
+  assert.deepEqual(tirar(antes, 'suco'), antes);
+  assert.deepEqual(antes, { pao: 2, cafe: 1 });
+});
+
+test('o café é de quem passa de R$ 50; R$ 50 certos ainda não ganha', async () => {
+  const avisos = JSON.parse(await readFile(new URL('../dados/avisos.json', import.meta.url), 'utf8'));
+  assert.equal(ganhaCafe(5000, avisos), false);
+  assert.equal(ganhaCafe(5001, avisos), true);
+});
+
+test('o total sobe de zero ao valor, em centavos inteiros, e não passa dele', () => {
+  assert.deepEqual([-1, 0, 0.5, 1, 2].map((parte) => totalNaSubida(715, parte)), [0, 0, 358, 715, 715]);
+});
+
+test('a data é a do aparelho, com o mês por extenso', () => {
+  assert.equal(dizerData(new Date(2026, 11, 26, 23, 59)), '26 de dezembro');
+});
+
+test('o convite traz a hora de abrir dos dados', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  assert.equal(dizerConvite(retirada), 'Volte amanhã, a partir das 6h');
+  assert.equal(dizerConvite({ das: '7:30' }), 'Volte amanhã, a partir das 7h30');
+});
+
+test('abre no instante de abrir e fecha no de fechar', () => {
+  const horario = { das: '6:00', ate: '11:00' };
+  const aberta = (...hora) => estaAberta(horario, new Date(2026, 0, 5, ...hora));
+  assert.deepEqual([aberta(5, 59, 59), aberta(6, 0), aberta(10, 59, 59), aberta(11, 0)], [false, true, true, false]);
+});
+
+test('o alto da página muda ao abrir, ao fechar e à meia-noite', () => {
+  const horario = { das: '6:00', ate: '11:00' };
+  const depoisDas = (hora) => proximaMudanca(horario, new Date(2026, 0, 31, hora));
+  assert.deepEqual(depoisDas(5), new Date(2026, 0, 31, 6));
+  assert.deepEqual(depoisDas(6), new Date(2026, 0, 31, 11));
+  assert.deepEqual(depoisDas(11), new Date(2026, 1, 1));
 });
 
 test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {

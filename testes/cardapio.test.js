@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
+import { acabouNoFim, baratinho, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -29,6 +29,19 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 test('o detalhe diz a fornada só de quem tem', () => {
   assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'da fornada das 6:30');
   assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), '');
+});
+
+test('o item que já está no pedido diz quantos, no lugar da fornada', () => {
+  assert.equal(detalhar({ fornada: '6:30' }, 2), '2 no pedido');
+  assert.equal(detalhar({ fornada: '6:30' }, 0), 'da fornada das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida' }, 1), '1 no pedido');
+});
+
+test('baratinho é o que custa menos de R$ 5; R$ 5 certos já não é', async () => {
+  const avisos = JSON.parse(await readFile(new URL('../dados/avisos.json', import.meta.url), 'utf8'));
+  assert.equal(baratinho({ centavos: 499 }, avisos), true);
+  assert.equal(baratinho({ centavos: 500 }, avisos), false);
+  assert.deepEqual(cardapio.filter((i) => baratinho(i, avisos)).map((i) => i.id), ['pao-frances', 'cafe-coado']);
 });
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {

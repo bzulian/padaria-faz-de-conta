@@ -10,6 +10,22 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Tira um. O item que chega a zero sai do pedido, e também da folha.
+export function tirar(pedido, id) {
+  const { [id]: quantos = 0, ...resto } = pedido;
+  return quantos > 1 ? { ...pedido, [id]: quantos - 1 } : resto;
+}
+
+// O limite vem de dados/avisos.json. É preciso passar dele: o total igual ainda não ganha o café.
+export function ganhaCafe(centavos, { cafeAcimaDeCentavos }) {
+  return centavos > cafeAcimaDeCentavos;
+}
+
+// O total que aparece enquanto a conta sobe: `parte` vai de 0, no começo, a 1, no fim. Sempre em centavos inteiros.
+export function totalNaSubida(centavos, parte) {
+  return Math.round(centavos * Math.min(Math.max(parte, 0), 1));
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {
@@ -54,8 +70,30 @@ export function horasDeRetirada({ das, ate, minutos }) {
 
 // O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
 export function dizerHorario({ das, ate }) {
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
-  return `das ${abre} às ${fecha}`;
+  return `das ${dizerHora(das)} às ${dizerHora(ate)}`;
+}
+
+export function dizerConvite({ das }) {
+  return `Volte amanhã, a partir das ${dizerHora(das)}`;
+}
+
+function dizerHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
+}
+
+export function dizerData(agora) {
+  return agora.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+}
+
+// Abre no instante de `das` e fecha no de `ate`.
+export function estaAberta({ das, ate }, agora) {
+  return momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora);
+}
+
+// Quando o alto da página muda de novo: ao abrir, ao fechar ou à meia-noite, o que vier primeiro.
+export function proximaMudanca({ das, ate }, agora) {
+  const meiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  return [momentoDe(das, agora), momentoDe(ate, agora), meiaNoite].find((momento) => momento > agora);
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
