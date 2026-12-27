@@ -30,6 +30,6 @@
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
-  <script>if (new Date().getDay() === 0) document.querySelector('h1').append(' · fechada hoje');</script>
+  <script>if (new Date().getHours() > 17) document.querySelector('h1').append(' · até amanhã');</script>
 </body>
 </html>
