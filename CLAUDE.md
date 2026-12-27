@@ -44,3 +44,5 @@ Toda conversa trabalha com um número da lista de trabalhos, no formato `T-AAAAM
 Ninguém envia direto ao branch principal, muda o que está em `.github/` nem junta um pull request sem que o pedido diga isso.
 
 O pão sai às 7h.
+
+O café coado custa R$ 5,00.
