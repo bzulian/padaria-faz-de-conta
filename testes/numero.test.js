@@ -165,3 +165,11 @@ test('o trabalho crítico só junta o código que outra conversa leu', () => {
   assert.deepEqual(regras({ descricao: descricao('crítico, sem leitura').replace(' · crítico, sem leitura', '') }), ['assinatura_nao_vale']);
   assert.deepEqual(regras({ descricao: descricao('lido aaa1111').replace('aaa1111', 'bbb2222'), cabeca: 'bbb2222bcd' }), ['assinatura_nao_vale']);
 });
+
+test('o trabalho que segue princípios só junta depois de outra conversa conferir', () => {
+  const descricao = (leitura) => `${linha({ leitura })}\nFecha ${T}`;
+  assert.deepEqual(regras({ descricao: descricao('princípios, sem leitura') }), ['principios_sem_leitura']);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111'), cabeca: 'aaa1111bcd' }), []);
+  // Tirar a marca estraga a assinatura.
+  assert.deepEqual(regras({ descricao: descricao('princípios, sem leitura').replace(' · princípios, sem leitura', '') }), ['assinatura_nao_vale']);
+});
