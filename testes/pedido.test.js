@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar, tirar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -66,6 +66,28 @@ test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   assert.equal(dizerHorario(retirada), 'das 6h às 11h');
   assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'das 7h30 às 10h');
+});
+
+test('cada dia da semana tem o horário do README, no alto e nas horas de retirada', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  const semana = [
+    ['domingo', 'hoje não abre', undefined, 0],
+    ['segunda', 'das 7h às 11h', '7:00', 9],
+    ['terça', 'das 7h às 11h', '7:00', 9],
+    ['quarta', 'das 6h às 11h', '6:00', 11],
+    ['quinta', 'das 7h às 11h', '7:00', 9],
+    ['sexta', 'das 7h às 11h', '7:00', 9],
+    ['sábado', 'das 6h às 11h', '6:00', 11],
+  ];
+  semana.forEach(([dia, horario, primeira, quantas], indice) => {
+    // 4 de janeiro de 2026 é domingo.
+    const doDia = retiradaDoDia(retirada, new Date(2026, 0, 4 + indice, 12));
+    const horas = horasDeRetirada(doDia);
+    assert.equal(dizerHorario(doDia), horario, dia);
+    assert.equal(horas[0], primeira, dia);
+    assert.equal(horas.length, quantas, dia);
+    assert.equal(horas.at(-1), quantas ? '11:00' : undefined, dia);
+  });
 });
 
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {
