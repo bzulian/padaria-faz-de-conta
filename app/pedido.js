@@ -45,8 +45,16 @@ export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
 
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+// O horário do dia de `agora`: o de sempre, com o que muda naquele dia da semana, se algo muda.
+export function retiradaDoDia({ outrosDias = {}, ...sempre }, agora) {
+  return { ...sempre, ...outrosDias[DIAS[agora.getDay()]] };
+}
+
 // As horas em que se pode retirar, da primeira à última, contando as duas. Os números vêm de dados/retirada.json.
-export function horasDeRetirada({ das, ate, minutos }) {
+export function horasDeRetirada({ das, ate, minutos, fechada }) {
+  if (fechada) return [];
   if (!Number.isInteger(minutos) || minutos <= 0) {
     throw new Error('O intervalo da retirada precisa ser um número inteiro de minutos, maior que zero');
   }
@@ -58,8 +66,9 @@ export function horasDeRetirada({ das, ate, minutos }) {
   return horas;
 }
 
-// O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
-export function dizerHorario({ das, ate }) {
+// O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, das 7h30 às 11h, ou hoje não abre.
+export function dizerHorario({ das, ate, fechada }) {
+  if (fechada) return 'hoje não abre';
   const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
   return `das ${abre} às ${fecha}`;
 }
@@ -87,4 +96,3 @@ export function momentoDe(hora, agora) {
 export function jaPassou(hora, agora) {
   return momentoDe(hora, agora) < agora;
 }
-// Horário: das 6h às 11h.

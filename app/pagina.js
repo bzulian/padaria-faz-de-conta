@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar, tirar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -15,28 +15,39 @@ const nome = document.querySelector('#nome');
 let pedido = {};
 // O pedido já guardado para o balcão. Imprimir de novo o troca; outro nome, ou esvaziar, começa outro.
 let guardado;
-const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
-document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
 
 // A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
 const hora = document.createElement('select');
 hora.id = 'hora';
 hora.ariaLabel = 'Hora de retirar';
 const semHora = new Option('', '');
-const horas = horasDeRetirada(retirada).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(retirada, opcao)}`, opcao));
-hora.append(semHora, ...horas);
 nome.after(hora);
+let dia;
+let doDia;
+let horas;
 let proximaTroca;
+
+// O dia no alto, o horário e as horas de retirar são do mesmo dia, e trocam juntos: se o dia virar com a página aberta, trocam quando a pessoa volta a ela, toca no campo ou imprime.
+function desenharDia(agora) {
+  if (dia === agora.toDateString()) return;
+  dia = agora.toDateString();
+  doDia = retiradaDoDia(retirada, agora);
+  const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(agora);
+  document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
+  document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(doDia)}`;
+  horas = horasDeRetirada(doDia).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(doDia, opcao)}`, opcao));
+  hora.replaceChildren(semHora, ...horas);
+}
 
 // Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
 function desenharHoras() {
   const agora = new Date();
+  desenharDia(agora);
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
-  semHora.text = proxima ? 'Hora de retirar' : 'Hoje já não dá para retirar';
-  // Depois da última hora não há o que escolher, e a folha sai sem ela.
+  semHora.text = proxima ? 'Hora de retirar' : doDia.fechada ? 'Hoje a padaria não abre' : 'Hoje já não dá para retirar';
+  // Depois da última hora, ou no dia fechado, não há o que escolher, e a folha sai sem ela.
   hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
   if (proxima) proximaTroca = setTimeout(desenharHoras, momentoDe(proxima.value, agora) - agora + 1);

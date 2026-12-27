@@ -71,5 +71,4 @@ article h2 { font-size: 1.15rem; letter-spacing: -.01em; }
   article:last-child { break-after: auto; }
   article + article { margin-top: 0; }
 }
-/* Horário: das 6h às 11h. */
 /* Da padaria. */
