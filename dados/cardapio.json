@@ -1,5 +1,5 @@
 [
-  { "id": "pao-frances", "nome": "Pão francês", "tipo": "pão", "centavos": 120, "fornada": "6:00", "restam": 84 },
+  { "id": "pao-frances", "nome": "Pão francês", "tipo": "pão", "centavos": 120, "fornada": "7:00", "restam": 84 },
   { "id": "broa-de-milho", "nome": "Broa de milho", "tipo": "pão", "centavos": 650, "fornada": "6:30", "restam": 9 },
   { "id": "pao-na-chapa", "nome": "Pão na chapa", "tipo": "salgado", "centavos": 750, "fornada": "6:00", "restam": 30 },
   { "id": "pao-de-queijo", "nome": "Pão de queijo", "tipo": "salgado", "centavos": 550, "fornada": "7:00", "restam": 0 },
