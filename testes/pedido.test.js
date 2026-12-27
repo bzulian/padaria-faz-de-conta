@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, tirar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -88,6 +88,16 @@ test('cada dia da semana tem o horário do README, no alto e nas horas de retira
     assert.equal(horas.length, quantas, dia);
     assert.equal(horas.at(-1), quantas ? '11:00' : undefined, dia);
   });
+});
+
+test('o que acabou volta amanhã, e no sábado volta segunda, porque domingo não abre', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  // 4 de janeiro de 2026 é um domingo. As 23h59 provam que a conta é por dia, e não por 24 horas.
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((indice) => dizerVolta(retirada, new Date(2026, 0, 4 + indice, 23, 59)));
+  assert.deepEqual(semana, [...Array(6).fill('Volta amanhã'), 'Volta segunda']);
+  // Dois dias fechados seguidos, e na virada do mês: 31 de janeiro de 2026 é um sábado.
+  const comSegundaFechada = { outrosDias: { domingo: { fechada: true }, segunda: { fechada: true } } };
+  assert.equal(dizerVolta(comSegundaFechada, new Date(2026, 0, 31)), 'Volta terça');
 });
 
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {

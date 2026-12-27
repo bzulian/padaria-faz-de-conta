@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -25,9 +25,10 @@ nome.after(hora);
 let dia;
 let doDia;
 let horas;
+let volta;
 let proximaTroca;
 
-// O dia no alto, o horário e as horas de retirar são do mesmo dia, e trocam juntos: se o dia virar com a página aberta, trocam quando a pessoa volta a ela, toca no campo ou imprime.
+// O dia no alto, o horário, as horas de retirar e a volta do que acabou são do mesmo dia, e trocam juntos: se o dia virar com a página aberta, trocam quando a pessoa volta a ela, toca no campo ou imprime.
 function desenharDia(agora) {
   if (dia === agora.toDateString()) return;
   dia = agora.toDateString();
@@ -37,6 +38,8 @@ function desenharDia(agora) {
   document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(doDia)}`;
   horas = horasDeRetirada(doDia).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(doDia, opcao)}`, opcao));
   hora.replaceChildren(semHora, ...horas);
+  volta = dizerVolta(retirada, agora);
+  for (const texto of lista.querySelectorAll('.volta')) texto.textContent = volta;
 }
 
 // Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
@@ -94,7 +97,8 @@ function desenharItem(item) {
   // O que acabou ocupa uma linha só, apagada, e não se pode pedir.
   if (acabou(item)) {
     botao.disabled = true;
-    preco.textContent = 'Volta amanhã';
+    preco.className = 'volta';
+    preco.textContent = volta;
     botao.append(nome, preco);
     return linha;
   }

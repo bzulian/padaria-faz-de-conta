@@ -52,6 +52,17 @@ export function retiradaDoDia({ outrosDias = {}, ...sempre }, agora) {
   return { ...sempre, ...outrosDias[DIAS[agora.getDay()]] };
 }
 
+// Quando volta o que acabou: amanhã, ou o próximo dia em que a padaria abre, se amanhã ela não abre.
+export function dizerVolta(retirada, agora) {
+  const volta = new Date(agora);
+  let dias = 0;
+  do {
+    volta.setDate(volta.getDate() + 1);
+    dias += 1;
+  } while (dias < DIAS.length && retiradaDoDia(retirada, volta).fechada);
+  return dias === 1 ? 'Volta amanhã' : `Volta ${DIAS[volta.getDay()]}`;
+}
+
 // As horas em que se pode retirar, da primeira à última, contando as duas. Os números vêm de dados/retirada.json.
 export function horasDeRetirada({ das, ate, minutos, fechada }) {
   if (fechada) return [];
