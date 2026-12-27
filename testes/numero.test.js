@@ -25,7 +25,7 @@ function regras(mudancas = {}) {
     titulo: `Botão Limpar (${T})`,
     descricao: `**Antes:** nada\n\n${linha()}\nFecha ${T}`,
     commits: [`Botão Limpar\n\n${T}`],
-    arquivos: ['app/pagina.js'],
+    arquivos: ['README.md'],
     chave,
     ...mudancas,
   };
@@ -102,7 +102,7 @@ test('número novo escrito no código da página é recusado; o 0, o 1 e os cent
 
 test('com a marca assinada, o princípio só avisa; posta à mão, a assinatura não vale', () => {
   const codigo = [{ arquivo: 'app/pagina.js', texto: 'if (item.restam < 5) avisar();' }];
-  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], codigo, chave };
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['README.md'], codigo, chave };
   const erros = conferir({ ...pr, descricao: linha({ avisa: true }) });
   assert.deepEqual(erros.map((e) => e.avisa), [true]);
   assert.match(resumir(erros, lerLinha(linha({ avisa: true }))), /confere; aviso: \[teste\] o número mora nos dados: o 5/);
@@ -125,7 +125,7 @@ test('número que já fechou no branch principal é recusado, venha do pull requ
 test('o número já fechado segura; com a marca assinada, só avisa; posta à mão, não vale', () => {
   const fechou = 'no pull request 9';
   assert.deepEqual(regras({ fechou }), ['trabalho_ja_fechado']);
-  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['app/pagina.js'], fechou, chave };
+  const pr = { repositorio: REPOSITORIO, branch: `${T}-limpar`, titulo: `Limpar (${T})`, commits: [], arquivos: ['README.md'], fechou, chave };
   const marcada = linha({ avisa: true, fechadoAvisa: true });
   const erros = conferir({ ...pr, descricao: marcada });
   assert.deepEqual(erros.map((e) => e.avisa), [true]);
@@ -182,4 +182,15 @@ test('o trabalho que segue uma regra de tamanho só junta o código que a lista 
   assert.deepEqual(regras({ descricao: descricao('contado aaa1111'), cabeca: 'bbb2222bcd' }), ['mudou_depois_da_conta']);
   // Trocar a marca à mão estraga a assinatura.
   assert.deepEqual(regras({ descricao: descricao('tamanho, sem conta').replace('tamanho, sem conta', 'contado aaa1111'), cabeca: 'aaa1111bcd' }), ['assinatura_nao_vale']);
+});
+
+test('o que muda a página só junta contado, seja qual for o tamanho do trabalho', () => {
+  const contado = `${linha({ leitura: 'contado aaa1111' })}\nFecha ${T}`;
+  for (const nome of ['app/pagina.js', 'index.html', 'balcao.html', 'estilo.css', 'dados/pagina.json']) {
+    assert.deepEqual(regras({ arquivos: ['README.md', nome] }), ['tamanho_sem_conta'], nome);
+    assert.deepEqual(regras({ arquivos: [nome], descricao: contado, cabeca: 'aaa1111bcd' }), [], nome);
+  }
+  for (const nome of ['README.md', 'testes/pedido.test.js', '.gitignore']) assert.deepEqual(regras({ arquivos: [nome] }), [], nome);
+  // Quem pediu a linha só com o README e subiu a página depois.
+  assert.deepEqual(regras({ arquivos: ['app/pagina.js'], descricao: contado, cabeca: 'bbb2222bcd' }), ['mudou_depois_da_conta']);
 });
