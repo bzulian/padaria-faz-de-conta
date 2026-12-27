@@ -137,7 +137,7 @@ const filtro = document.createElement('select');
 filtro.id = 'tipo';
 filtro.ariaLabel = 'Mostrar por tipo';
 filtro.append(
-  new Option('Tudo', ''),
+  new Option('Todos', ''),
   ...tipos(cardapio).map((tipo) => new Option(tipo[0].toUpperCase() + tipo.slice(1), tipo)),
 );
 const ordem = document.createElement('select');
