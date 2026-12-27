@@ -50,6 +50,17 @@ export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
   }
 }
 
+// O balcão abre limpo, para começar o turno: apaga os pedidos guardados, uma vez por aba. Recarregar não apaga.
+export function comecarTurno(abrir = doNavegador, daAba = () => sessionStorage) {
+  try {
+    if (daAba().getItem('turno')) return;
+    abrir().removeItem(PEDIDOS);
+    daAba().setItem('turno', 'aberto');
+  } catch {
+    // Sem acesso não há o que apagar, e a página avisa que o aparelho não guarda.
+  }
+}
+
 // O navegador avisa as outras abas de tudo o que muda no aparelho. Só interessam os pedidos, ou tudo apagado de uma vez (sem chave).
 export function mudouPedidos({ key }) {
   return key === PEDIDOS || key === null;

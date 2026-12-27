@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos, mudouPedidos, podeGuardar } from '../app/lembrar.js';
+import { comecarTurno, gravarEscolha, gravarPedido, lerEscolha, lerPedidos, mudouPedidos, podeGuardar } from '../app/lembrar.js';
 
 const opcoes = { tipo: ['pão', 'doce'], ordem: ['uma', 'outra'] };
 
@@ -83,4 +83,16 @@ test('o balcão só se redesenha quando os pedidos mudam em outra aba, ou quando
   assert.equal(mudouPedidos({ key: 'pedidos-do-dia' }), true);
   assert.equal(mudouPedidos({ key: null }), true);
   for (const key of ['prova', 'escolha-do-cardapio']) assert.equal(mudouPedidos({ key }), false, key);
+});
+
+test('o balcão abre limpo uma vez por aba: recarregar não apaga, e sem acesso a página segue', () => {
+  const [abrir, daAba] = [gaveta(), gaveta()];
+  gravarPedido({ id: 1 }, manha, abrir);
+  comecarTurno(abrir, daAba);
+  assert.deepEqual(lerPedidos(manha, abrir), []);
+  gravarPedido({ id: 2 }, manha, abrir);
+  comecarTurno(abrir, daAba);
+  assert.deepEqual(lerPedidos(manha, abrir), [{ id: 2 }]);
+  assert.doesNotThrow(() => comecarTurno(() => { throw new Error('negado'); }, daAba));
+  assert.doesNotThrow(() => comecarTurno(abrir, () => { throw new Error('negado'); }));
 });
