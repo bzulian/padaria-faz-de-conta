@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
+const regras = { avisarComMenosDe: 10, baratinhoAbaixoDeCentavos: 500 };
 
 test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
@@ -27,8 +28,8 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10 }, 10), 'fornada a partir das 6:30');
-  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }, 10), '');
+  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 10, centavos: 650 }, regras), 'fornada a partir das 6:30');
+  assert.equal(detalhar({ tipo: 'bebida', restam: 60, centavos: 650 }, regras), '');
 });
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {
@@ -74,12 +75,25 @@ test('o preço tem sempre duas casas', () => {
 });
 
 test('com menos que o limite, o aviso entra no lugar da fornada', () => {
-  assert.equal(detalhar({ fornada: '6:30', restam: 9 }, 10), 'restam só 9');
-  assert.equal(detalhar({ restam: 1 }, 10), 'resta só 1');
+  assert.equal(detalhar({ fornada: '6:30', restam: 9, centavos: 650 }, regras), 'restam só 9');
+  assert.equal(detalhar({ restam: 1, centavos: 650 }, regras), 'resta só 1');
 });
 
 test('o primeiro vai para a frente, menos quando acabou', () => {
   const ids = (restam) => primeiro([{ id: 'pao', restam: 3 }, { id: 'cafe', restam }], 'cafe').map((i) => i.id);
   assert.deepEqual(ids(5), ['cafe', 'pao']);
   assert.deepEqual(ids(0), ['pao', 'cafe']);
+});
+
+test('abaixo do limite, ganha a marca; no limite justo, não', () => {
+  const item = { fornada: '6:00', restam: 84 };
+  assert.equal(detalhar({ ...item, centavos: 499 }, regras), 'baratinho');
+  assert.equal(detalhar({ ...item, centavos: 500 }, regras), 'fornada a partir das 6:00');
+});
+
+test('a marca fica junto do aviso e da quantidade, e a quantidade vem antes do aviso', () => {
+  const item = { fornada: '6:00', restam: 9, centavos: 120 };
+  assert.equal(detalhar(item, regras), 'baratinho · restam só 9');
+  assert.equal(detalhar(item, regras, 2), 'baratinho · 2 no pedido');
+  assert.equal(detalhar({ ...item, centavos: 650 }, regras, 2), '2 no pedido');
 });

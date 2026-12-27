@@ -22,8 +22,8 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 
 | Parte | O que faz | Onde está |
 |---|---|---|
-| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho; avisa quando resta pouco e, de manhã, põe o café primeiro | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json`, `dados/pagina.json` |
-| Pedidos | Soma o que o freguês escolheu, mostra quantos de cada item, tira um de cada vez e não deixa pedir mais do que resta; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total | `app/pedido.js`, `dados/retirada.json` |
+| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho; avisa quando resta pouco, marca o que é baratinho e, de manhã, põe o café primeiro | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json`, `dados/pagina.json` |
+| Pedidos | Soma o que o freguês escolheu, mostra quantos de cada item, tira um de cada vez e não deixa pedir mais do que resta; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; quem passa de certo valor ganha o café; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total | `app/pedido.js`, `dados/retirada.json` |
 
 `app/pagina.js` liga as duas à página. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.
 

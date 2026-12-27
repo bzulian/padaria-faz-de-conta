@@ -41,6 +41,17 @@ export function somar(pedido, cardapio) {
   );
 }
 
+// O que se lê ao lado do total. Passar do valor é ter mais do que ele, e não o valor justo.
+export function rotular(pedido, cardapio, { cafeDaCasaAcimaDeCentavos }) {
+  if (contar(pedido) === 0) return 'Toque num item para pedir';
+  return somar(pedido, cardapio) > cafeDaCasaAcimaDeCentavos ? 'Café por nossa conta' : 'Total';
+}
+
+// O total a caminho: `parte` vai de 0 a 1, e o valor continua em centavos inteiros.
+export function noCaminho(centavos, parte) {
+  return Math.round(centavos * Math.min(parte, 1));
+}
+
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
@@ -60,8 +71,15 @@ export function horasDeRetirada({ das, ate, minutos }) {
 
 // O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
 export function dizerHorario({ das, ate }) {
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
-  return `das ${abre} às ${fecha}`;
+  return `das ${falarHora(das)} às ${falarHora(ate)}`;
+}
+
+export function convidar({ das }) {
+  return `Volte amanhã, a partir das ${falarHora(das)}`;
+}
+
+function falarHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
@@ -82,6 +100,11 @@ export function momentoDe(hora, agora) {
   const momento = new Date(agora);
   momento.setHours(...hora.split(':').map(Number), 0, 0);
   return momento;
+}
+
+// Aberta da primeira à última hora, contando as duas, como na retirada.
+export function estaAberta({ das, ate }, agora) {
+  return agora >= momentoDe(das, agora) && !jaPassou(ate, agora);
 }
 
 export function jaPassou(hora, agora) {

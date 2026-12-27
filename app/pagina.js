@@ -1,7 +1,9 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, lerEscolha } from './lembrar.js';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, momentoDe, montarFolha, somar, tirar } from './pedido.js';
+import {
+  adicionar, contar, convidar, dizerHorario, dizerPedidos, estaAberta, horasDeRetirada, jaPassou, momentoDe, montarFolha, noCaminho, rotular, somar, tirar,
+} from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -13,9 +15,14 @@ const folha = document.querySelector('#folha');
 const imprimir = document.querySelector('#imprimir');
 const nome = document.querySelector('#nome');
 let pedido = {};
-const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
-document.querySelector('#horario').textContent = ` · Horário: ${dizerHorario(retirada)}`;
+document.querySelector('#convite').textContent = convidar(retirada);
+
+function desenharAlto(agora) {
+  const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(agora);
+  // Sem o «-feira», a data, o horário e o aberto cabem numa linha do celular.
+  document.querySelector('#data').textContent = (hoje[0].toUpperCase() + hoje.slice(1)).replace('-feira', '');
+  document.querySelector('#horario').textContent = ` · ${dizerHorario(retirada)} · ${estaAberta(retirada, agora) ? 'aberto agora' : 'fechado'}`;
+}
 
 // A hora fica no próprio campo, fora do pedido, que só guarda item e quantidade.
 const hora = document.createElement('select');
@@ -27,9 +34,10 @@ hora.append(semHora, ...horas);
 nome.after(hora);
 let proximaTroca;
 
-// Apaga as horas que já passaram, e volta a olhar quando a próxima chegar.
+// Acerta o alto, apaga as horas que já passaram, e volta a olhar quando a próxima chegar, ou à meia-noite.
 function desenharHoras() {
   const agora = new Date();
+  desenharAlto(agora);
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
@@ -37,7 +45,8 @@ function desenharHoras() {
   // Depois da última hora não há o que escolher, e a folha sai sem ela.
   hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
-  if (proxima) proximaTroca = setTimeout(desenharHoras, momentoDe(proxima.value, agora) - agora + 1);
+  const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  proximaTroca = setTimeout(desenharHoras, (proxima ? momentoDe(proxima.value, agora) : amanha) - agora + 1);
 }
 
 // O celular dorme e o relógio da página para: ao voltar, ou ao tocar no campo, confere de novo.
@@ -45,17 +54,60 @@ document.addEventListener('visibilitychange', desenharHoras);
 hora.addEventListener('focus', desenharHoras);
 desenharHoras();
 
+const caixa = total.parentElement;
+let quadro;
+
+function mostrarTotal(centavos) {
+  cancelAnimationFrame(quadro);
+  total.textContent = formatarPreco(centavos);
+  caixa.ariaBusy = 'false';
+}
+
+// Conta de zero até o valor. Enquanto conta, o leitor de tela espera, e quem pediu menos movimento vê o valor direto.
+function contarTotal() {
+  const centavos = somar(pedido, cardapio);
+  mostrarTotal(centavos);
+  if (centavos === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const comeco = performance.now();
+  caixa.ariaBusy = 'true';
+  const passo = () => {
+    const parte = (performance.now() - comeco) / regras.contarTotalEmMilissegundos;
+    if (parte >= 1) return mostrarTotal(centavos);
+    total.textContent = formatarPreco(noCaminho(centavos, parte));
+    quadro = requestAnimationFrame(passo);
+  };
+  passo();
+}
+
+// Parada por um tempo, a página pergunta, no lugar do rótulo do total. Qualquer gesto traz o rótulo de volta.
+let espera;
+let perguntou = false;
+function recomecarEspera() {
+  if (perguntou) itens.textContent = rotular(pedido, cardapio, regras);
+  perguntou = false;
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    perguntou = true;
+    itens.textContent = 'Ainda está aí?';
+  }, regras.perguntarDepoisDeMilissegundos);
+}
+for (const gesto of ['pointerdown', 'pointermove', 'keydown', 'input', 'scroll']) {
+  document.addEventListener(gesto, recomecarEspera, { passive: true });
+}
+recomecarEspera();
+
 function desenharPedido() {
-  const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : 'Total';
-  total.textContent = formatarPreco(somar(pedido, cardapio));
-  imprimir.hidden = quantos === 0;
+  itens.textContent = rotular(pedido, cardapio, regras);
+  contarTotal();
+  imprimir.hidden = contar(pedido) === 0;
   desenharLista();
 }
 
 // Só aparece no papel: a folha de estilo a esconde na tela. Monta-se na hora de imprimir, também pelo menu do navegador.
 function desenharFolha() {
   desenharHoras();
+  // O papel não espera a conta terminar.
+  mostrarTotal(somar(pedido, cardapio));
   const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
   folha.replaceChildren(...linhas.map((partes) => {
     const linha = document.createElement('li');
@@ -88,7 +140,7 @@ function desenharItem(item) {
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
   const quantidade = pedido[item.id] ?? 0;
-  detalhe.textContent = quantidade ? `${quantidade} no pedido` : detalhar(item, regras.avisarComMenosDe);
+  detalhe.textContent = detalhar(item, regras, quantidade);
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
   botao.append(nome, preco, detalhe);

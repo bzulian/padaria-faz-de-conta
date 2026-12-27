@@ -38,11 +38,15 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
-// Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item, avisarComMenosDe) {
-  if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'resta só 1' : `restam só ${item.restam}`;
-  return item.fornada ? `fornada a partir das ${item.fornada}` : '';
+// O que se lê embaixo do nome: a marca do que é barato e mais uma coisa só, a que importa mais agora.
+// O que já está no pedido vem antes do aviso de poucos, e a fornada só aparece quando não há nada disso, nem a marca.
+export function detalhar(item, { avisarComMenosDe, baratinhoAbaixoDeCentavos }, quantidade = 0) {
+  const marca = item.centavos < baratinhoAbaixoDeCentavos ? 'baratinho' : '';
+  let resto = '';
+  if (quantidade) resto = `${quantidade} no pedido`;
+  else if (item.restam < avisarComMenosDe) resto = item.restam === 1 ? 'resta só 1' : `restam só ${item.restam}`;
+  else if (item.fornada && !marca) resto = `fornada a partir das ${item.fornada}`;
+  return [marca, resto].filter(Boolean).join(' · ');
 }
 
 export function procurar(cardapio, id) {

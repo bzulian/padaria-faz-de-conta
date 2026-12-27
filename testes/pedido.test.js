@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar, tirar } from '../app/pedido.js';
+import {
+  adicionar, contar, convidar, dizerHorario, dizerPedidos, estaAberta, horasDeRetirada, jaPassou, listar, montarFolha, noCaminho, rotular, somar, tirar,
+} from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -110,4 +112,29 @@ test('tirar diminui um, e o último sai do pedido', () => {
   assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
   assert.deepEqual(tirar(antes, 'suco'), antes);
   assert.deepEqual(antes, { pao: 2, cafe: 1 });
+});
+
+test('aberta da primeira à última hora, contando as duas', () => {
+  const retirada = { das: '6:00', ate: '11:00' };
+  const as = (...hora) => estaAberta(retirada, new Date(2026, 0, 5, ...hora));
+  assert.equal(as(5, 59), false);
+  assert.equal(as(6, 0), true);
+  assert.equal(as(11, 0), true);
+  assert.equal(as(11, 0, 1), false);
+});
+
+test('o convite do rodapé segue a hora de abrir', () => {
+  assert.equal(convidar({ das: '6:00' }), 'Volte amanhã, a partir das 6h');
+  assert.equal(convidar({ das: '7:30' }), 'Volte amanhã, a partir das 7h30');
+});
+
+test('o café é de quem passa do valor, e não de quem chega nele', () => {
+  const rotulo = (pedido) => rotular(pedido, cardapio, { cafeDaCasaAcimaDeCentavos: 475 });
+  assert.equal(rotulo({}), 'Toque num item para pedir');
+  assert.equal(rotulo({ cafe: 1 }), 'Total');
+  assert.equal(rotulo({ cafe: 1, pao: 1 }), 'Café por nossa conta');
+});
+
+test('o total vai de zero ao valor, em centavos inteiros, e não passa dele', () => {
+  assert.deepEqual([0, 0.5, 1, 1.2].map((parte) => noCaminho(715, parte)), [0, 358, 715, 715]);
 });
