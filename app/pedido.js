@@ -5,7 +5,7 @@ export function adicionar(pedido, cardapio, id) {
   const item = procurar(cardapio, id);
   const quantidade = (pedido[id] ?? 0) + 1;
   if (quantidade > item.restam) {
-    throw new Error(`Só restam ${item.restam} de ${item.nome}`);
+    throw new Error(`${item.restam === 1 ? 'Só resta 1' : `Só restam ${item.restam}`} de ${item.nome}`);
   }
   return { ...pedido, [id]: quantidade };
 }
