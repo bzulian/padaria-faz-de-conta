@@ -50,5 +50,3 @@ No alto da página, o dia da semana vem sem “-feira”: segunda, terça, quart
 No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”.
 
 No cardápio, quando resta pouco, o aviso diz “só restam 9”, e, quando é um, “só resta 1”.
-
-O sonho de creme custa R$ 8,50.
