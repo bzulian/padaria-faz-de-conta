@@ -27,7 +27,7 @@ let doDia;
 let horas;
 let proximaTroca;
 
-// O dia no alto, o horário e as horas de retirar são do mesmo dia, e trocam juntos se a página passar da meia-noite aberta.
+// O dia no alto, o horário e as horas de retirar são do mesmo dia, e trocam juntos: se o dia virar com a página aberta, trocam quando a pessoa volta a ela, toca no campo ou imprime.
 function desenharDia(agora) {
   if (dia === agora.toDateString()) return;
   dia = agora.toDateString();
