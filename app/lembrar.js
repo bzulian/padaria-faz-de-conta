@@ -22,3 +22,46 @@ export function gravarEscolha(escolha, abrir = doNavegador) {
     // Sem lugar para guardar, a escolha vale só até fechar a página.
   }
 }
+
+// Os pedidos feitos hoje neste aparelho, para o balcão imprimir. Valem só para o dia: os de outro dia se apagam aqui.
+const PEDIDOS = 'pedidos-do-dia';
+
+export function lerPedidos(agora = new Date(), abrir = doNavegador) {
+  try {
+    const guardado = JSON.parse(abrir().getItem(PEDIDOS));
+    if (guardado?.dia === agora.toDateString() && Array.isArray(guardado.pedidos)) return guardado.pedidos;
+    if (guardado) abrir().removeItem(PEDIDOS);
+  } catch {
+    // Como na escolha: sem acesso, ou com o texto estragado, é o mesmo que não ter nada.
+  }
+  return [];
+}
+
+// O pedido impresso de novo, com o mesmo `id`, troca o que estava guardado.
+export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
+  const antes = lerPedidos(agora, abrir);
+  const pedidos = antes.some(({ id }) => id === novo.id)
+    ? antes.map((feito) => (feito.id === novo.id ? novo : feito))
+    : [...antes, novo];
+  try {
+    abrir().setItem(PEDIDOS, JSON.stringify({ dia: agora.toDateString(), pedidos }));
+  } catch {
+    // O freguês imprime assim mesmo; quem avisa que não dá para guardar é a página do balcão.
+  }
+}
+
+// O navegador avisa as outras abas de tudo o que muda no aparelho. Só interessam os pedidos, ou tudo apagado de uma vez (sem chave).
+export function mudouPedidos({ key }) {
+  return key === PEDIDOS || key === null;
+}
+
+// Guarda e apaga uma palavra, para o balcão saber se este aparelho deixa guardar.
+export function podeGuardar(abrir = doNavegador) {
+  try {
+    abrir().setItem('prova', 'prova');
+    abrir().removeItem('prova');
+    return true;
+  } catch {
+    return false;
+  }
+}
