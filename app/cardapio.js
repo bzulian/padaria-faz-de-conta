@@ -41,7 +41,7 @@ export function porPreco(cardapio, ordem) {
 // O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
 // Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item, avisarComMenosDe) {
-  if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'resta só 1' : `restam só ${item.restam}`;
+  if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'só resta 1' : `só restam ${item.restam}`;
   return item.fornada ? `fornada a partir das ${item.fornada}` : '';
 }
 
