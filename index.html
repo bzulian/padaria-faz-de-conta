@@ -30,6 +30,15 @@
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
-  <script>document.querySelector('h1').append(' · pão quente');</script>
+  <script>
+    // Uma frase por dia da semana, ao lado do nome.
+    const frases = [
+      'dia de descanso', 'broa fresca',
+      'sonho de creme', 'pão na chapa',
+      'bolo da casa', 'café coado',
+      'mesa cheia',
+    ];
+    document.querySelector('h1').append(` · ${frases[new Date().getDay()]}`);
+  </script>
 </body>
 </html>
