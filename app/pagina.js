@@ -49,7 +49,7 @@ desenharHoras();
 
 function desenharPedido() {
   const quantos = contar(pedido);
-  itens.textContent = quantos === 0 ? 'Toque num item para pedir' : 'Total';
+  itens.textContent = quantos === 0 ? 'Toque num item para começar' : 'Total';
   total.textContent = formatarPreco(somar(pedido, cardapio));
   imprimir.hidden = quantos === 0;
   desenharLista();
