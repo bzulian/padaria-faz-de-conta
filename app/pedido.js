@@ -10,6 +10,12 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Tira um. O item que chega a zero sai do pedido.
+export function tirar(pedido, id) {
+  const { [id]: quantidade = 0, ...resto } = pedido;
+  return quantidade > 1 ? { ...pedido, [id]: quantidade - 1 } : resto;
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {
@@ -39,6 +45,17 @@ export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
 
+// A frase ao lado do total. O café é só para quem passa do valor, e não para quem chega nele.
+export function dizerDoTotal(centavos, cafeAcimaDe) {
+  if (centavos === 0) return 'Toque num item para pedir';
+  return centavos > cafeAcimaDe ? 'Café por nossa conta' : 'Total';
+}
+
+// Quanto o total mostra enquanto conta de zero até o valor, sempre em centavos inteiros.
+export function contagem(centavos, passou, duracao) {
+  return passou >= duracao ? centavos : Math.round(centavos * Math.max(0, passou) / duracao);
+}
+
 // As horas em que se pode retirar, da primeira à última, contando as duas. Os números vêm de dados/retirada.json.
 export function horasDeRetirada({ das, ate, minutos }) {
   if (!Number.isInteger(minutos) || minutos <= 0) {
@@ -54,8 +71,32 @@ export function horasDeRetirada({ das, ate, minutos }) {
 
 // O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
 export function dizerHorario({ das, ate }) {
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
-  return `das ${abre} às ${fecha}`;
+  return `das ${dizerHora(das)} às ${dizerHora(ate)}`;
+}
+
+export function dizerConvite({ das }) {
+  return `Volte amanhã, a partir das ${dizerHora(das)}`;
+}
+
+function dizerHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
+}
+
+// Sem o «-feira», a data, o horário e o aberto ou fechado cabem numa linha do celular.
+export function dizerData(agora) {
+  const data = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(agora);
+  return data[0].toUpperCase() + data.slice(1).replace('-feira', '');
+}
+
+// Na hora de fechar, já está fechada.
+export function estaAberta({ das, ate }, agora) {
+  return momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora);
+}
+
+// Quando o alto da página muda de novo: ao abrir, ao fechar ou na virada do dia.
+export function proximaMudanca({ das, ate }, agora) {
+  const virada = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  return [momentoDe(das, agora), momentoDe(ate, agora), virada].find((momento) => momento > agora);
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.

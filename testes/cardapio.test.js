@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
+import { acabouNoFim, baratinho, detalhar, doTipo, formatarPreco, porPreco, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
 test('o preço usa vírgula', () => {
   assert.equal(formatarPreco(825), 'R$ 8,25');
+  assert.equal(formatarPreco(120), 'R$ 1,20');
+  assert.equal(formatarPreco(0), 'R$ 0,00');
 });
 
 test('o que acabou vai para o fim, em qualquer ordem de preço', () => {
@@ -27,8 +29,19 @@ test('bebida não tem fornada; o resto do cardápio tem', () => {
 });
 
 test('o detalhe diz a fornada só de quem tem', () => {
-  assert.equal(detalhar({ tipo: 'pão', fornada: '6:30', restam: 9 }), 'da fornada das 6:30');
-  assert.equal(detalhar({ tipo: 'bebida', restam: 60 }), '');
+  assert.equal(detalhar({ centavos: 650, fornada: '6:30' }, 0, 500), 'da fornada das 6:30');
+  assert.equal(detalhar({ centavos: 1050 }, 0, 500), '');
+});
+
+test('baratinho é o que custa menos que o limite, e não o que custa o limite', () => {
+  assert.equal(baratinho({ centavos: 499 }, 500), true);
+  assert.equal(baratinho({ centavos: 500 }, 500), false);
+});
+
+test('a marca e a quantidade entram no lugar da fornada', () => {
+  assert.equal(detalhar({ centavos: 120, fornada: '6:00' }, 0, 500), 'baratinho');
+  assert.equal(detalhar({ centavos: 120, fornada: '6:00' }, 2, 500), 'baratinho · 2 no pedido');
+  assert.equal(detalhar({ centavos: 650, fornada: '6:30' }, 1, 500), '1 no pedido');
 });
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {

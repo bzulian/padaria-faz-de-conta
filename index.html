@@ -9,14 +9,14 @@
 <body>
   <main>
     <header>
-      <p>Bom dia<span id="horario"></span></p>
+      <p id="hoje"></p>
       <h1>Padaria Faz de Conta</h1>
       <p>Uma padaria inventada. Nada aqui está à venda.</p>
     </header>
     <ul id="lista" aria-label="Cardápio"></ul>
     <ul id="folha" aria-label="Folha do pedido"></ul>
     <section class="pedido" aria-label="Pedido" aria-live="polite">
-      <span id="itens"></span>
+      <span id="aviso"></span>
       <strong id="total"></strong>
       <button type="button" id="imprimir">Imprimir</button>
       <button type="button" id="limpar">Esvaziar</button>
@@ -25,7 +25,7 @@
       </div>
     </section>
     <footer>
-      <p>Volte sempre</p>
+      <p id="convite"></p>
       <p>Rua do Faz de Conta, 0<span id="ano"></span></p>
     </footer>
   </main>
