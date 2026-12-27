@@ -66,6 +66,7 @@ try {
       fechou,
       chave,
       cabeca: COMMIT,
+      noPrincipal: pr.base.ref === PRINCIPAL,
     });
     await responder(erros.some((e) => !e.avisa) ? 'failure' : 'success', resumir(erros, lerLinha(pr.body)));
     const linhas = erros.length ? erros.map((e) => `- **${e.regra}**${e.avisa ? ' (só avisa)' : ''}: ${e.falta}`) : ['Nada falta.'];
