@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos, podeGuardar } from '../app/lembrar.js';
+import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos, mudouPedidos, podeGuardar } from '../app/lembrar.js';
 
 const opcoes = { tipo: ['pão', 'doce'], ordem: ['uma', 'outra'] };
 
@@ -77,4 +77,10 @@ test('sem lugar para guardar, ou com o texto estragado, não há pedido e a pág
   assert.equal(podeGuardar(gaveta()), true);
   assert.deepEqual(lerPedidos(manha, negado), []);
   for (const texto of ['{', 'null', '3', '[]', '{"dia":1}']) assert.deepEqual(lerPedidos(manha, gaveta(texto)), [], texto);
+});
+
+test('o balcão só se redesenha quando os pedidos mudam em outra aba, ou quando tudo se apaga', () => {
+  assert.equal(mudouPedidos({ key: 'pedidos-do-dia' }), true);
+  assert.equal(mudouPedidos({ key: null }), true);
+  for (const key of ['prova', 'escolha-do-cardapio']) assert.equal(mudouPedidos({ key }), false, key);
 });

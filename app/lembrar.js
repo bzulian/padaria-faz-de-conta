@@ -50,6 +50,11 @@ export function gravarPedido(novo, agora = new Date(), abrir = doNavegador) {
   }
 }
 
+// O navegador avisa as outras abas de tudo o que muda no aparelho. Só interessam os pedidos, ou tudo apagado de uma vez (sem chave).
+export function mudouPedidos({ key }) {
+  return key === PEDIDOS || key === null;
+}
+
 // Guarda e apaga uma palavra, para o balcão saber se este aparelho deixa guardar.
 export function podeGuardar(abrir = doNavegador) {
   try {
