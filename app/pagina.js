@@ -49,7 +49,7 @@ function desenharHoras() {
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
-  semHora.text = proxima ? 'Hora de retirar' : doDia.fechada ? 'Hoje a padaria não abre' : 'Hoje já não dá para retirar';
+  semHora.text = proxima ? 'A que horas você retira?' : doDia.fechada ? 'Hoje a padaria não abre' : 'Hoje já não dá para retirar';
   // Depois da última hora, ou no dia fechado, não há o que escolher, e a folha sai sem ela.
   hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
