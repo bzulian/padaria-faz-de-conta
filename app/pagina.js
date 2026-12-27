@@ -35,7 +35,7 @@ function desenharDia(agora) {
   doDia = retiradaDoDia(retirada, agora);
   const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(agora).replace('-feira', '');
   document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
-  document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia)}${doDia.fechada ? '' : ' da manhã'}`;
+  document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia)}`;
   horas = horasDeRetirada(doDia).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(doDia, opcao)}`, opcao));
   hora.replaceChildren(semHora, ...horas);
   volta = dizerVolta(retirada, agora);
