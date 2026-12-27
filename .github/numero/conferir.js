@@ -11,8 +11,12 @@ const SO_AVISA = 'princípio só avisa';
 const FECHADO_AVISA = 'fechado só avisa';
 const DIZ_SE_FECHA = 'diz se fecha';
 const SEM_LEITURA = 'crítico, sem leitura';
+const PRINCIPIOS_SEM_LEITURA = 'princípios, sem leitura';
+const SEM_CONTA = 'tamanho, sem conta';
 const LIDO = /^lido ([0-9a-f]{7,40})$/;
-const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA];
+const CONTADO = /^contado ([0-9a-f]{7,40})$/;
+const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA, PRINCIPIOS_SEM_LEITURA, SEM_CONTA];
+const eMarca = (parte) => MARCAS.includes(parte) || LIDO.test(parte ?? '') || CONTADO.test(parte ?? '');
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
 // O 0 e o 1 são da conta, e o 100 e as casas passam centavos a reais; qualquer outro número o dono pode querer mudar.
 const LIVRES = ['0', '1'];
@@ -28,9 +32,10 @@ export function lerLinha(texto) {
   const assinatura = partes.at(-1);
   const meio = partes.slice(1, -1);
   const marcas = [];
-  while (MARCAS.includes(meio.at(-1)) || LIDO.test(meio.at(-1) ?? '')) marcas.unshift(meio.pop());
+  while (eMarca(meio.at(-1))) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
-  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), semLeitura: marcas.includes(SEM_LEITURA), lido: marcas.map((m) => LIDO.exec(m)?.[1]).find(Boolean), assinatura };
+  const codigo = (forma) => marcas.map((m) => forma.exec(m)?.[1]).find(Boolean);
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), semLeitura: marcas.includes(SEM_LEITURA), principiosSemLeitura: marcas.includes(PRINCIPIOS_SEM_LEITURA), semConta: marcas.includes(SEM_CONTA), lido: codigo(LIDO), contado: codigo(CONTADO), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
@@ -125,9 +130,14 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
     if (fecha && continua) erro('fecha_e_continua', `a descrição diz que ${linha.numero} fecha e que continua`);
   }
 
-  // O trabalho crítico só junta o código que outra conversa leu.
+  // O trabalho crítico, e o que segue princípios, só juntam o código que outra conversa leu.
   if (linha.semLeitura) erro('critico_sem_leitura', `${linha.numero} é crítico, e ninguém leu este código: outra conversa lê, e a linha se pede de novo`);
+  else if (linha.principiosSemLeitura) erro('principios_sem_leitura', `outra conversa ainda confere os princípios de ${linha.numero}; depois dela, a linha se pede de novo`);
   else if (linha.lido && !(cabeca ?? '').startsWith(linha.lido)) erro('mudou_depois_da_leitura', `o que se leu foi o ${linha.lido.slice(0, 7)}: o mesmo leitor olha o que mudou`);
+
+  // O trabalho que segue uma regra de tamanho só junta o código que a lista contou, ou a que o dono já respondeu.
+  if (linha.semConta) erro('tamanho_sem_conta', `falta a conta do tamanho de ${linha.numero}, ou a resposta do dono; depois, a linha se pede de novo`);
+  else if (linha.contado && !(cabeca ?? '').startsWith(linha.contado)) erro('mudou_depois_da_conta', `o que se contou foi o ${linha.contado.slice(0, 7)}: a linha se pede de novo`);
 
   if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
 

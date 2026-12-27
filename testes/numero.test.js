@@ -165,3 +165,21 @@ test('o trabalho crítico só junta o código que outra conversa leu', () => {
   assert.deepEqual(regras({ descricao: descricao('crítico, sem leitura').replace(' · crítico, sem leitura', '') }), ['assinatura_nao_vale']);
   assert.deepEqual(regras({ descricao: descricao('lido aaa1111').replace('aaa1111', 'bbb2222'), cabeca: 'bbb2222bcd' }), ['assinatura_nao_vale']);
 });
+
+test('o trabalho que segue princípios só junta depois de outra conversa conferir', () => {
+  const descricao = (leitura) => `${linha({ leitura })}\nFecha ${T}`;
+  assert.deepEqual(regras({ descricao: descricao('princípios, sem leitura') }), ['principios_sem_leitura']);
+  assert.deepEqual(regras({ descricao: descricao('lido aaa1111'), cabeca: 'aaa1111bcd' }), []);
+  // Tirar a marca estraga a assinatura.
+  assert.deepEqual(regras({ descricao: descricao('princípios, sem leitura').replace(' · princípios, sem leitura', '') }), ['assinatura_nao_vale']);
+});
+
+test('o trabalho que segue uma regra de tamanho só junta o código que a lista contou', () => {
+  const descricao = (leitura) => `${linha({ leitura })}\nFecha ${T}`;
+  assert.deepEqual(regras({ descricao: descricao('tamanho, sem conta') }), ['tamanho_sem_conta']);
+  assert.deepEqual(regras({ descricao: descricao('contado aaa1111'), cabeca: 'aaa1111bcd' }), []);
+  // O código que subiu depois da conta não junta com a linha velha.
+  assert.deepEqual(regras({ descricao: descricao('contado aaa1111'), cabeca: 'bbb2222bcd' }), ['mudou_depois_da_conta']);
+  // Trocar a marca à mão estraga a assinatura.
+  assert.deepEqual(regras({ descricao: descricao('tamanho, sem conta').replace('tamanho, sem conta', 'contado aaa1111'), cabeca: 'aaa1111bcd' }), ['assinatura_nao_vale']);
+});
