@@ -13,10 +13,16 @@ const DIZ_SE_FECHA = 'diz se fecha';
 const SEM_LEITURA = 'crítico, sem leitura';
 const PRINCIPIOS_SEM_LEITURA = 'princípios, sem leitura';
 const SEM_CONTA = 'tamanho, sem conta';
+const SEM_RELATORIO = 'entrega, sem relatório';
+const ENTREGA_SEM_LEITURA = 'entrega, sem leitura';
+const ESPERA_RESPOSTA = 'entrega, espera a resposta';
+const PARTE = 'parte da entrega';
 const LIDO = /^lido ([0-9a-f]{7,40})$/;
 const CONTADO = /^contado ([0-9a-f]{7,40})$/;
-const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA, PRINCIPIOS_SEM_LEITURA, SEM_CONTA];
-const eMarca = (parte) => MARCAS.includes(parte) || LIDO.test(parte ?? '') || CONTADO.test(parte ?? '');
+const RELATADO = /^relatado ([0-9a-f]{7,40})$/;
+const LEVA = /^leva (T-\d{8}-\d+(?:\+T-\d{8}-\d+)*)$/;
+const MARCAS = [DA_CONFERENCIA, SO_AVISA, FECHADO_AVISA, DIZ_SE_FECHA, SEM_LEITURA, PRINCIPIOS_SEM_LEITURA, SEM_CONTA, SEM_RELATORIO, ENTREGA_SEM_LEITURA, ESPERA_RESPOSTA, PARTE];
+const eMarca = (parte) => MARCAS.includes(parte) || [LIDO, CONTADO, RELATADO, LEVA].some((forma) => forma.test(parte ?? ''));
 // O que ninguém vê na página: os testes, a documentação e a própria conferência.
 const FORA_DA_PAGINA = /^(?:testes?|docs?|\.github)\/|\.md$|(?:^|\/)\.git/i;
 const DO_CODIGO = /^(app\/.*\.js|index\.html)$/;
@@ -37,7 +43,7 @@ export function lerLinha(texto) {
   while (eMarca(meio.at(-1))) marcas.unshift(meio.pop());
   const [ramo, nome] = meio;
   const codigo = (forma) => marcas.map((m) => forma.exec(m)?.[1]).find(Boolean);
-  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), semLeitura: marcas.includes(SEM_LEITURA), principiosSemLeitura: marcas.includes(PRINCIPIOS_SEM_LEITURA), semConta: marcas.includes(SEM_CONTA), lido: codigo(LIDO), contado: codigo(CONTADO), assinatura };
+  return { numero, ramo, nome, marcas, livre: marcas.includes(DA_CONFERENCIA), soAvisa: marcas.includes(SO_AVISA), fechadoAvisa: marcas.includes(FECHADO_AVISA), dizSeFecha: marcas.includes(DIZ_SE_FECHA), semLeitura: marcas.includes(SEM_LEITURA), principiosSemLeitura: marcas.includes(PRINCIPIOS_SEM_LEITURA), semConta: marcas.includes(SEM_CONTA), lido: codigo(LIDO), contado: codigo(CONTADO), relatado: codigo(RELATADO), leva: codigo(LEVA)?.split('+') ?? [], parte: marcas.includes(PARTE), semRelatorio: marcas.includes(SEM_RELATORIO), entregaSemLeitura: marcas.includes(ENTREGA_SEM_LEITURA), esperaResposta: marcas.includes(ESPERA_RESPOSTA), assinatura };
 }
 
 const semComentarios = (texto) => (texto ?? '').replace(/<!--[\s\S]*?-->/g, '');
@@ -86,7 +92,7 @@ export function numeroNoCodigo({ arquivo, texto }) {
 // A recusa diz o que fazer, e não só o que está errado.
 const separar = (alvo) => `um pull request por trabalho: abra outro para ${alvo}, com o branch e a linha dele`;
 
-export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fechou, chave, cabeca }) {
+export function conferir({ repositorio, branch, deFora, titulo, descricao, commits, arquivos, codigo = [], fecharam = [], chave, cabeca, noPrincipal = true }) {
   const erros = [];
   const erro = (regra, falta) => erros.push({ regra, falta });
   const lugares = [
@@ -97,7 +103,8 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   const linha = lerLinha(descricao);
   const vistos = lugares.map(([onde, texto]) => [onde, achar(texto, TRABALHO)]);
   if (linha.numero) vistos.push(['a linha Trabalho', [linha.numero]]);
-  const numeros = [...new Set(vistos.flatMap(([, achados]) => achados))];
+  // A entrega traz os commits das partes: o número delas está na linha assinada.
+  const numeros = [...new Set(vistos.flatMap(([, achados]) => achados))].filter((n) => !linha.leva?.includes(n));
   const ramos = [...new Set(lugares.flatMap(([, texto]) => achar(texto, RAMO)))];
 
   if (deFora) erro('de_fora', 'o pull request vem de outro repositório');
@@ -122,7 +129,7 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
 
   for (const [, alvo] of semComentarios(descricao).matchAll(FECHA)) {
     if (alvo.startsWith('R-')) erro('fecha_ramo', `um pull request por trabalho: tire «Fecha ${alvo}» e abra outro para cada trabalho, com o branch e a linha dele`);
-    else if (linha.numero && alvo !== linha.numero) erro('fecha_outro', `${separar(alvo)}; aqui, tire «Fecha ${alvo}»`);
+    else if (linha.numero && alvo !== linha.numero && !linha.leva?.includes(alvo)) erro('fecha_outro', `${separar(alvo)}; aqui, tire «Fecha ${alvo}»`);
   }
 
   // Quem não diz que terminou deixa o número aberto sem ninguém perceber.
@@ -137,13 +144,24 @@ export function conferir({ repositorio, branch, deFora, titulo, descricao, commi
   else if (linha.principiosSemLeitura) erro('principios_sem_leitura', `outra conversa ainda confere os princípios de ${linha.numero}; depois dela, a linha se pede de novo`);
   else if (linha.lido && !(cabeca ?? '').startsWith(linha.lido)) erro('mudou_depois_da_leitura', `o que se leu foi o ${linha.lido.slice(0, 7)}: o mesmo leitor olha o que mudou`);
 
+  // Todo código entra no principal por uma entrega, com o relatório do mesmo código; as partes entram no branch dela.
+  if (linha.parte && noPrincipal) erro('parte_no_principal', `${linha.numero} é parte de uma entrega: o pull request vai para o branch dela, e não para o principal`);
+  if (linha.semRelatorio) erro('entrega_sem_relatorio', `falta o relatório desta entrega; depois dele, a linha se pede de novo`);
+  else if (linha.entregaSemLeitura) erro('entrega_sem_leitura', 'outra conversa ainda lê esta entrega; depois dela, a linha se pede de novo');
+  else if (linha.esperaResposta) erro('entrega_espera_resposta', 'esta entrega é crítica e espera a resposta do dono; depois dela, a linha se pede de novo');
+  else if (linha.relatado && !(cabeca ?? '').startsWith(linha.relatado)) erro('mudou_depois_do_relatorio', `o que se relatou foi o ${linha.relatado.slice(0, 7)}: relate o código novo`);
+
   // O que muda a página, e o trabalho que segue uma regra de tamanho, só juntam o código que a lista contou, ou a que o dono já respondeu.
   const daPagina = arquivos.find((nome) => !FORA_DA_PAGINA.test(nome));
   if (linha.semConta) erro('tamanho_sem_conta', `falta a conta do tamanho de ${linha.numero}, ou a resposta do dono; depois, a linha se pede de novo`);
   else if (linha.contado && !(cabeca ?? '').startsWith(linha.contado)) erro('mudou_depois_da_conta', `o que se contou foi o ${linha.contado.slice(0, 7)}: a linha se pede de novo`);
-  else if (daPagina && !linha.contado && !linha.livre) erro('tamanho_sem_conta', `muda ${daPagina}, e a linha não diz a conta do tamanho: peça-a de novo`);
+  else if (daPagina && !linha.contado && !linha.livre && !linha.parte) erro('tamanho_sem_conta', `muda ${daPagina}, e a linha não diz a conta do tamanho: peça-a de novo`);
 
-  if (fechou) erros.push({ regra: 'trabalho_ja_fechado', falta: `${linha.numero} já fechou, ${fechou}: pegue número novo`, avisa: Boolean(linha.fechadoAvisa) });
+  // O próprio número e cada um dos que a entrega leva.
+  for (const [n, onde] of fecharam) {
+    const falta = n === linha.numero ? `${n} já fechou, ${onde}: pegue número novo` : `${n}, que esta entrega leva, já fechou, ${onde}: tire-o da entrega e peça a linha de novo`;
+    erros.push({ regra: 'trabalho_ja_fechado', falta, avisa: Boolean(linha.fechadoAvisa) });
+  }
 
   const solto = codigo.find((l) => numeroNoCodigo(l));
   if (solto) {
@@ -163,4 +181,12 @@ export function resumir(erros, linha) {
     ? `Falta (${faltas.map((e) => e.regra).join(', ')}): ${faltas.map((e) => e.falta).join('; ')}`
     : [`${linha.numero} confere`, ...erros.map((e) => `aviso: ${e.falta}`)].join('; ');
   return dito.length <= 140 ? dito : `${dito.slice(0, 137)}...`;
+}
+
+// O sinal é um só por commit: com mais de um pull request aberto nele, um que falta segura todos. Sem nenhum, não há verde.
+export function pior(vistos) {
+  const ruim = vistos.find(({ erros }) => erros.some((e) => !e.avisa));
+  const este = ruim ?? vistos[0];
+  if (!este) return { state: 'error', description: 'Nenhum pull request conferido' };
+  return { state: ruim ? 'failure' : 'success', description: (vistos.length > 1 ? `Pull request ${este.pr}: ${este.dito}` : este.dito).slice(0, 140) };
 }

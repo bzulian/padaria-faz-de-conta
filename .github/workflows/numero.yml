@@ -15,8 +15,9 @@ jobs:
       contents: read
       pull-requests: read
       statuses: write
+    # O sinal fica no commit: um de cada vez por commit, mesmo com dois branches nele.
     concurrency:
-      group: numero-${{ github.event.workflow_run.head_branch }}
+      group: numero-${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,5 +29,4 @@ jobs:
           PRINCIPAL: ${{ github.event.repository.default_branch }}
           MOMENTO: ${{ github.event.action }}
           COMMIT: ${{ github.event.workflow_run.head_sha }}
-          BRANCH: ${{ github.event.workflow_run.head_branch }}
           ENDERECO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
