@@ -2,7 +2,7 @@
 // Dinheiro anda sempre em centavos, em número inteiro.
 
 export function formatarPreco(centavos) {
-  return 'R$ ' + String(centavos / 100).replace('.', ',');
+  return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',');
 }
 
 export function acabou(item) {
@@ -12,6 +12,12 @@ export function acabou(item) {
 // O que acabou vai para o fim; dentro de cada parte, a ordem continua a mesma.
 export function acabouNoFim(cardapio) {
   return [...cardapio.filter((item) => !acabou(item)), ...cardapio.filter(acabou)];
+}
+
+// Põe um item na frente, se ele ainda tem; os outros ficam na mesma ordem.
+export function primeiro(cardapio, id) {
+  const naFrente = (item) => item.id === id && !acabou(item);
+  return [...cardapio.filter(naFrente), ...cardapio.filter((item) => !naFrente(item))];
 }
 
 // Os tipos do cardápio inteiro, sem repetir: o que se esgotou também conta, porque aparece no fim da lista.
@@ -32,9 +38,11 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item) {
-  return item.fornada ? `da fornada das ${item.fornada}` : '';
+// O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
+// Só o que vai ao forno tem fornada; bebida não tem.
+export function detalhar(item, avisarComMenosDe) {
+  if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'resta só 1' : `restam só ${item.restam}`;
+  return item.fornada ? `fornada a partir das ${item.fornada}` : '';
 }
 
 export function procurar(cardapio, id) {
