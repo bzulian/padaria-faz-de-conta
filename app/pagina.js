@@ -189,7 +189,8 @@ imprimir.addEventListener('click', () => {
   if (!nome.reportValidity() || !hora.reportValidity()) return;
   guardado ??= Date.now();
   const linhas = montarFolha(pedido, cardapio, { nome: nome.value, hora: hora.value });
-  gravarPedido({ id: guardado, linhas, total: formatarPreco(somar(pedido, cardapio)) });
+  const centavos = somar(pedido, cardapio);
+  gravarPedido({ id: guardado, linhas, centavos, total: formatarPreco(centavos) });
   window.print();
 });
 nome.addEventListener('input', () => { guardado = undefined; });

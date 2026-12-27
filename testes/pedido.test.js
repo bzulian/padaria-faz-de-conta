@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, tirar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -143,4 +143,10 @@ test('tirar diminui um, e o último sai do pedido', () => {
   assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
   assert.deepEqual(tirar(antes, 'suco'), antes);
   assert.deepEqual(antes, { pao: 2, cafe: 1 });
+});
+
+test('o total do dia soma os pedidos guardados, e não aparece se falta o valor de algum', () => {
+  assert.equal(somarDia([{ centavos: 120 }, { centavos: 1050 }]), 1170);
+  assert.equal(somarDia([{ centavos: 120 }, { total: 'R$ 4,75' }]), undefined);
+  assert.equal(somarDia([]), undefined);
 });

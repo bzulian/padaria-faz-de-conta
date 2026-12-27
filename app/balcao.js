@@ -1,10 +1,13 @@
 // A página do balcão: os pedidos feitos hoje neste aparelho, e um toque para imprimir todos.
+import { formatarPreco } from './cardapio.js';
 import { lerPedidos, mudouPedidos, podeGuardar } from './lembrar.js';
+import { somarDia } from './pedido.js';
 
 const quantos = document.querySelector('#quantos');
 const todos = document.querySelector('#todos');
 const feitos = document.querySelector('#feitos');
 const modelo = document.querySelector('#modelo');
+const dia = document.querySelector('#dia');
 let virada;
 
 function desenharLinha(partes) {
@@ -32,6 +35,9 @@ function desenhar() {
   quantos.textContent = podeGuardar() ? conta : `${conta}. Este aparelho não está deixando guardar pedidos.`;
   todos.hidden = pedidos.length === 0;
   feitos.replaceChildren(...pedidos.map(desenharFeito));
+  const soma = somarDia(pedidos);
+  dia.hidden = soma === undefined;
+  if (soma !== undefined) dia.querySelector('strong').textContent = formatarPreco(soma);
   // À meia-noite, os pedidos do dia saem da tela e do aparelho.
   const amanha = new Date();
   amanha.setDate(amanha.getDate() + 1);
