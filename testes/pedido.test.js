@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar } from '../app/pedido.js';
+import {
+  adicionar, contar, contarAte, dizerData, dizerHora, dizerHorario, dizerPedidos, estaAberta, ganhaCafe,
+  horasDeRetirada, jaPassou, listar, montarFolha, proximaVirada, somar, tirar,
+} from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -102,4 +105,47 @@ test('os pedidos dos dados são números inteiros, em horas que se pode escolher
     assert.ok(horas.includes(hora), hora);
     assert.ok(Number.isInteger(quantos) && quantos >= 0, hora);
   }
+});
+
+test('tirar desce de um em um, e o que chega a zero sai do pedido', () => {
+  const antes = { pao: 2, cafe: 1 };
+  assert.deepEqual(tirar(antes, 'pao'), { pao: 1, cafe: 1 });
+  assert.deepEqual(tirar(antes, 'cafe'), { pao: 2 });
+  assert.deepEqual(tirar(antes, 'suco'), antes);
+  assert.deepEqual(antes, { pao: 2, cafe: 1 });
+});
+
+test('o café é de quem passa do limite, e não de quem para nele', async () => {
+  const { cafePorNossaContaAcimaDe: limite } = JSON.parse(await readFile(new URL('../dados/pagina.json', import.meta.url), 'utf8'));
+  assert.equal(limite, 5000);
+  assert.equal(ganhaCafe(5000, limite), false);
+  assert.equal(ganhaCafe(5001, limite), true);
+});
+
+test('o total conta de zero até o valor, em centavos inteiros, e para nele', () => {
+  assert.equal(contarAte(715, 0, 500), 0);
+  assert.equal(contarAte(715, 250, 500), 358);
+  assert.equal(contarAte(715, 500, 500), 715);
+  assert.equal(contarAte(715, 900, 500), 715);
+});
+
+test('aberta desde a hora em que abre até a hora em que fecha', () => {
+  const horario = { das: '6:00', ate: '11:00' };
+  const as = (hora, minuto) => estaAberta(horario, new Date(2026, 0, 5, hora, minuto));
+  assert.deepEqual([as(5, 59), as(6, 0), as(10, 59), as(11, 0)], [false, true, true, false]);
+});
+
+test('o alto muda quando a padaria abre, quando fecha e quando o dia vira', () => {
+  const horario = { das: '6:00', ate: '11:00' };
+  const depoisDe = (...partes) => proximaVirada(horario, new Date(...partes));
+  assert.deepEqual(depoisDe(2026, 0, 5, 3), new Date(2026, 0, 5, 6));
+  assert.deepEqual(depoisDe(2026, 0, 5, 6), new Date(2026, 0, 5, 11));
+  assert.deepEqual(depoisDe(2026, 11, 31, 23), new Date(2027, 0, 1));
+});
+
+test('a data e a hora saem como se fala', () => {
+  assert.equal(dizerData(new Date(2026, 11, 26)), 'Sábado, 26 de dezembro');
+  assert.equal(dizerData(new Date(2026, 11, 28)), 'Segunda, 28 de dezembro');
+  assert.equal(dizerHora('6:00'), '6h');
+  assert.equal(dizerHora('7:30'), '7h30');
 });

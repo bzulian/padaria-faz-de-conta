@@ -10,6 +10,12 @@ export function adicionar(pedido, cardapio, id) {
   return { ...pedido, [id]: quantidade };
 }
 
+// Tira um. O item que chega a zero sai do pedido.
+export function tirar(pedido, id) {
+  const { [id]: quantidade = 0, ...resto } = pedido;
+  return quantidade > 1 ? { ...pedido, [id]: quantidade - 1 } : resto;
+}
+
 // O que vai para o papel: uma linha por item, com o preço já multiplicado pela quantidade.
 export function listar(pedido, cardapio) {
   return Object.entries(pedido).map(([id, quantidade]) => {
@@ -35,6 +41,16 @@ export function somar(pedido, cardapio) {
   );
 }
 
+// Só quem passa do limite ganha o café; quem para nele, ainda não.
+export function ganhaCafe(centavos, limite) {
+  return centavos > limite;
+}
+
+// O valor que o total mostra enquanto conta de zero até o fim, sempre em centavos inteiros.
+export function contarAte(centavos, passou, duracao) {
+  return passou >= duracao ? centavos : Math.round(centavos * passou / duracao);
+}
+
 export function contar(pedido) {
   return Object.values(pedido).reduce((total, quantidade) => total + quantidade, 0);
 }
@@ -52,10 +68,14 @@ export function horasDeRetirada({ das, ate, minutos }) {
   return horas;
 }
 
+// A hora como se fala: 6h, ou 7h30.
+export function dizerHora(hora) {
+  return hora.replace(':', 'h').replace(/h00$/, 'h');
+}
+
 // O horário em palavras, com os mesmos dados da retirada: das 6h às 11h, ou das 7h30 às 11h.
 export function dizerHorario({ das, ate }) {
-  const [abre, fecha] = [das, ate].map((hora) => hora.replace(':', 'h').replace(/h00$/, 'h'));
-  return `das ${abre} às ${fecha}`;
+  return `das ${dizerHora(das)} às ${dizerHora(ate)}`;
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
@@ -76,6 +96,24 @@ export function momentoDe(hora, agora) {
   const momento = new Date(agora);
   momento.setHours(...hora.split(':').map(Number), 0, 0);
   return momento;
+}
+
+// Aberta desde o instante em que abre até o instante em que fecha, que já não conta.
+export function estaAberta({ das, ate }, agora) {
+  return momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora);
+}
+
+// Quando o alto da página muda de novo: a padaria abre, fecha, ou o dia vira.
+export function proximaVirada({ das, ate }, agora) {
+  const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  return [momentoDe(das, agora), momentoDe(ate, agora), amanha].find((momento) => momento > agora);
+}
+
+// O dia como se fala: Sábado, 26 de dezembro. O «-feira» fica de fora, para caber no celular.
+export function dizerData(agora) {
+  const [dia, resto] = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).split(', ');
+  const curto = dia.replace('-feira', '');
+  return `${curto[0].toUpperCase()}${curto.slice(1)}, ${resto}`;
 }
 
 export function jaPassou(hora, agora) {

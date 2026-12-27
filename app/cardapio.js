@@ -32,6 +32,11 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+// A marca do que custa menos que o limite, em centavos. O preço igual ao limite já não ganha.
+export function ehBaratinho(item, limite) {
+  return item.centavos < limite;
+}
+
 // O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item) {
   return item.fornada ? `da fornada das ${item.fornada}` : '';

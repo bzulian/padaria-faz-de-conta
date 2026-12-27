@@ -22,10 +22,10 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 
 | Parte | O que faz | Onde está |
 |---|---|---|
-| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json` |
-| Pedidos | Soma o que o freguês escolheu e não deixa pedir mais do que resta; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total | `app/pedido.js`, `dados/retirada.json` |
+| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; marca o que é baratinho; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json` |
+| Pedidos | Mostra em cada item quantos já estão no pedido, põe e tira um de cada vez, soma e não deixa pedir mais do que resta; avisa quem passou do valor que ganha café; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total | `app/pedido.js`, `dados/retirada.json` |
 
-`app/pagina.js` liga as duas à página. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.
+`app/pagina.js` liga as duas à página. `dados/pagina.json` guarda os limites que o dono pode querer mudar: o preço do baratinho e o valor do café, em centavos, e o tempo parado e o da conta do total, em milésimos de segundo. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.
 
 ## Como se trabalha aqui
 
