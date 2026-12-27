@@ -173,3 +173,13 @@ test('o trabalho que segue princípios só junta depois de outra conversa confer
   // Tirar a marca estraga a assinatura.
   assert.deepEqual(regras({ descricao: descricao('princípios, sem leitura').replace(' · princípios, sem leitura', '') }), ['assinatura_nao_vale']);
 });
+
+test('o trabalho que segue uma regra de tamanho só junta o código que a lista contou', () => {
+  const descricao = (leitura) => `${linha({ leitura })}\nFecha ${T}`;
+  assert.deepEqual(regras({ descricao: descricao('tamanho, sem conta') }), ['tamanho_sem_conta']);
+  assert.deepEqual(regras({ descricao: descricao('contado aaa1111'), cabeca: 'aaa1111bcd' }), []);
+  // O código que subiu depois da conta não junta com a linha velha.
+  assert.deepEqual(regras({ descricao: descricao('contado aaa1111'), cabeca: 'bbb2222bcd' }), ['mudou_depois_da_conta']);
+  // Trocar a marca à mão estraga a assinatura.
+  assert.deepEqual(regras({ descricao: descricao('tamanho, sem conta').replace('tamanho, sem conta', 'contado aaa1111'), cabeca: 'aaa1111bcd' }), ['assinatura_nao_vale']);
+});
