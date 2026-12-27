@@ -145,8 +145,8 @@ ordem.id = 'ordem';
 ordem.ariaLabel = 'Ordenar por preço';
 ordem.append(
   new Option('Ordem da padaria', ''),
-  new Option('Mais barato primeiro', 'barato'),
-  new Option('Mais caro primeiro', 'caro'),
+  new Option('Do mais barato', 'barato'),
+  new Option('Do mais caro', 'caro'),
 );
 const escolhas = document.createElement('div');
 escolhas.className = 'escolhas';
