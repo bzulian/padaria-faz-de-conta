@@ -17,21 +17,26 @@ header p { color: var(--suave); font-size: .875rem; }
 select, input { flex: auto; min-width: 0; min-height: 2.75rem; padding: 0 .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; color: inherit; font: inherit; }
 ul { list-style: none; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; overflow: hidden; }
 li + li { border-top: 1px solid var(--linha); }
-li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; padding: .5rem .9rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+li { display: flex; }
+li button { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .75rem; padding: .375rem .9rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 li button:disabled { padding-block: .2rem; color: var(--suave); font-size: .875rem; cursor: default; }
 li button:enabled:hover { background: color-mix(in srgb, var(--crosta) 9%, transparent); }
 :enabled > .nome { font-weight: 600; }
+.nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+li .menos { flex: none; width: 2.75rem; display: block; padding: 0; border-left: 1px solid var(--linha); font-size: 1.25rem; text-align: center; }
+li .menos[hidden] { display: none; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
+.marca { padding: 0 .4rem; border: 1px solid var(--suave); border-radius: 1rem; font-size: .75rem; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
-.pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; }
-.pedido strong { font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+.pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; line-height: 1.2; }
+.pedido strong { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-size: 1.125rem; }
 .quem { flex-basis: 100%; min-width: 0; display: flex; gap: .5rem; }
 .quem > * { padding: 0 .6rem; }
 .quem input { flex: 1 1 0; }
 .quem select { flex: 0 1 auto; }
 ::placeholder { color: var(--suave); opacity: 1; }
-.pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
+.pedido button { border: 1px solid var(--linha); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .5rem; cursor: pointer; }
 footer { color: var(--suave); font-size: .875rem; text-align: center; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
 #folha { display: none; }

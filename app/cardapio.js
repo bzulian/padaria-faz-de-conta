@@ -2,7 +2,7 @@
 // Dinheiro anda sempre em centavos, em número inteiro.
 
 export function formatarPreco(centavos) {
-  return 'R$ ' + String(centavos / 100).replace('.', ',');
+  return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',');
 }
 
 export function acabou(item) {
@@ -32,9 +32,15 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// O que se lê embaixo do nome. Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item) {
-  return item.fornada ? `da fornada das ${item.fornada}` : '';
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
+// O que se lê embaixo do nome. O que já está no pedido e a marca de baratinho entram no lugar da fornada.
+// Só o que vai ao forno tem fornada; bebida não tem.
+export function detalhar(item, { quantos = 0, baratinhoAbaixoDe }) {
+  if (quantos > 0) return `${quantos} no pedido`;
+  return item.fornada && !baratinho(item, baratinhoAbaixoDe) ? `da fornada das ${item.fornada}` : '';
 }
 
 export function procurar(cardapio, id) {
