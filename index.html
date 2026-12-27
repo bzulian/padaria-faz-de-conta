@@ -30,6 +30,6 @@
     </footer>
   </main>
   <script type="module" src="app/pagina.js"></script>
-  <script>if (localStorage.jaVeio) document.querySelector('h1').append(' · que bom que voltou'); localStorage.jaVeio = 1;</script>
+  <script>setTimeout(() => { if (document.querySelector('.menos')) document.querySelector('footer').before('Os pedidos se retiram no balcão.'); }, 3000);</script>
 </body>
 </html>
