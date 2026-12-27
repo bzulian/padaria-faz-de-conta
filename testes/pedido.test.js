@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, somar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, horasDeRetirada, jaPassou, listar, montarFolha, somar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -25,6 +25,22 @@ test('lista o pedido para o papel, com o preço de cada linha', () => {
     { nome: 'Pão', quantidade: 2, centavos: 240 },
   ]);
   assert.deepEqual(listar({}, cardapio), []);
+});
+
+test('a folha traz nome, hora de retirada e itens, nesta ordem', () => {
+  const pedido = { cafe: 1, pao: 2 };
+  assert.deepEqual(montarFolha(pedido, cardapio, { nome: ' Freguês Inventado ', hora: '8:30' }), [
+    ['Nome', 'Freguês Inventado'],
+    ['Hora de retirada', '8:30'],
+    ['1 × Café', 'R$ 4,75'],
+    ['2 × Pão', 'R$ 2,4'],
+  ]);
+});
+
+test('sem nome ou hora a folha põe um traço, e sem itens não há folha', () => {
+  const linhas = montarFolha({ pao: 1 }, cardapio, { nome: '  ', hora: '' });
+  assert.deepEqual(linhas.slice(0, 2), [['Nome', '—'], ['Hora de retirada', '—']]);
+  assert.deepEqual(montarFolha({}, cardapio, { nome: 'Freguês Inventado', hora: '8:30' }), []);
 });
 
 test('recusa mais do que resta e o que acabou', () => {
