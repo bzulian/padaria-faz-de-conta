@@ -93,3 +93,8 @@ test('a hora cheia se escreve sem os minutos', () => {
 test('a hora e meia leva os minutos', () => {
   assert.equal(dizerHora('8:30'), '8h30');
 });
+
+test('a hora quebrada leva os minutos que tem', () => {
+  assert.equal(dizerHora('7:15'), '7h15');
+  assert.equal(dizerHora('10:45'), '10h45');
+});
