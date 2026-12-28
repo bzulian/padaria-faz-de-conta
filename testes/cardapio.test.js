@@ -112,4 +112,5 @@ test('a hora quebrada leva os minutos que tem', () => {
 
 test('o filtro de um tipo que não existe não mostra nada', () => {
   assert.deepEqual(doTipo(cardapio, 'salgado de festa'), []);
+  assert.deepEqual(doTipo([], 'doce'), []);
 });
