@@ -133,6 +133,12 @@ test('o momento da retirada cai no mesmo dia, com os segundos zerados', () => {
   assert.deepEqual(momento, new Date(2026, 0, 5, 7, 30));
 });
 
+test('achar o momento da retirada não muda o relógio recebido', () => {
+  const agora = new Date(2026, 0, 5, 9, 41);
+  momentoDe('7:30', agora);
+  assert.deepEqual(agora, new Date(2026, 0, 5, 9, 41));
+});
+
 test('cada hora diz quantos pedidos já tem', () => {
   const retirada = { pedidos: { '7:00': 9, '10:00': 1, '11:00': 0 } };
   assert.equal(dizerPedidos(retirada, '7:00'), '9 pedidos');
