@@ -8,7 +8,7 @@ O balcão de uma padaria que não existe: uma página com o cardápio do dia e a
 python3 -m http.server 8000
 ```
 
-Depois, abra `http://localhost:8000`. A página lê `dados/cardapio.json`, por isso não abre com dois cliques no arquivo.
+Depois, abra `http://localhost:8000`. A página lê `dados/cardapio.json`, por isso não abre com dois cliques no arquivo. Para fechar, aperte Ctrl+C no terminal.
 
 ## Rodar os testes
 
@@ -16,7 +16,7 @@ Depois, abra `http://localhost:8000`. A página lê `dados/cardapio.json`, por i
 npm test
 ```
 
-Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo roda em poucos segundos.
+Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo roda em poucos segundos. Se um teste falhar, o nome dele aparece na resposta.
 
 ## As duas partes
 
