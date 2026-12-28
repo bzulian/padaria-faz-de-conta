@@ -1,6 +1,6 @@
 {
   "name": "padaria-faz-de-conta",
-  "description": "O balcão de uma padaria inventada: cardápio e pedido.",
+  "description": "Uma padaria inventada: cardápio, pedido, folha impressa e balcão.",
   "private": true,
   "type": "module",
   "scripts": {
