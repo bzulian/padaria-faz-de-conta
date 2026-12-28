@@ -29,7 +29,7 @@ export function montarFolha(pedido, cardapio, { nome, hora }) {
   if (contar(pedido) === 0) return [];
   return [
     ['Nome', nome.trim() || '—'],
-    ['Hora de retirada', hora || '—'],
+    ['Hora de retirada', dizerHora(hora) || '—'],
     ...listar(pedido, cardapio).map((item) => [`${item.quantidade} × ${item.nome}`, formatarPreco(item.centavos)]),
   ];
 }
