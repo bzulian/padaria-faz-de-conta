@@ -91,6 +91,11 @@ test('o primeiro vai para a frente, menos quando acabou', () => {
   assert.deepEqual(ids(0), ['pao', 'cafe']);
 });
 
+test('pôr na frente um item que não existe deixa a ordem igual', () => {
+  const balcao = [{ id: 'pao', restam: 3 }, { id: 'cafe', restam: 5 }];
+  assert.deepEqual(primeiro(balcao, 'suco').map((i) => i.id), ['pao', 'cafe']);
+});
+
 test('a hora cheia se escreve sem os minutos', () => {
   assert.equal(dizerHora('7:00'), '7h');
   assert.equal(dizerHora('11:00'), '11h');
