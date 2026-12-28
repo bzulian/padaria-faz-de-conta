@@ -20,6 +20,12 @@ test('o que acabou vai para o fim, em qualquer ordem de preço', () => {
   assert.deepEqual(ids('caro'), ['b', 'd', 'c', 'a']);
 });
 
+test('pôr o que acabou no fim não mexe no cardápio que recebeu', () => {
+  const balcao = [{ id: 'a', restam: 0 }, { id: 'b', restam: 2 }];
+  assert.deepEqual(acabouNoFim(balcao).map((i) => i.id), ['b', 'a']);
+  assert.deepEqual(balcao.map((i) => i.id), ['a', 'b']);
+});
+
 test('bebida não tem fornada; o resto do cardápio tem', () => {
   for (const item of cardapio) {
     assert.equal('fornada' in item, item.tipo !== 'bebida', item.nome);
@@ -83,6 +89,11 @@ test('o primeiro vai para a frente, menos quando acabou', () => {
   const ids = (restam) => primeiro([{ id: 'pao', restam: 3 }, { id: 'cafe', restam }], 'cafe').map((i) => i.id);
   assert.deepEqual(ids(5), ['cafe', 'pao']);
   assert.deepEqual(ids(0), ['pao', 'cafe']);
+});
+
+test('pôr na frente um item que não existe deixa a ordem igual', () => {
+  const balcao = [{ id: 'pao', restam: 3 }, { id: 'cafe', restam: 5 }];
+  assert.deepEqual(primeiro(balcao, 'suco').map((i) => i.id), ['pao', 'cafe']);
 });
 
 test('a hora cheia se escreve sem os minutos', () => {
