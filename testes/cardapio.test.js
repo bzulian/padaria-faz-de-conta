@@ -20,6 +20,12 @@ test('o que acabou vai para o fim, em qualquer ordem de preço', () => {
   assert.deepEqual(ids('caro'), ['b', 'd', 'c', 'a']);
 });
 
+test('pôr o que acabou no fim não mexe no cardápio que recebeu', () => {
+  const balcao = [{ id: 'a', restam: 0 }, { id: 'b', restam: 2 }];
+  assert.deepEqual(acabouNoFim(balcao).map((i) => i.id), ['b', 'a']);
+  assert.deepEqual(balcao.map((i) => i.id), ['a', 'b']);
+});
+
 test('bebida não tem fornada; o resto do cardápio tem', () => {
   for (const item of cardapio) {
     assert.equal('fornada' in item, item.tipo !== 'bebida', item.nome);
