@@ -118,6 +118,12 @@ test('as horas de retirada seguem os dados, e intervalo zero é recusado', () =>
   assert.throws(() => horasDeRetirada({ das: '6:00', ate: '11:00', minutos: 0 }), /maior que zero/);
 });
 
+test('intervalo negativo, quebrado ou que não é número é recusado', () => {
+  for (const minutos of [-30, 7.5, '30', undefined]) {
+    assert.throws(() => horasDeRetirada({ das: '6:00', ate: '11:00', minutos }), /número inteiro de minutos/, String(minutos));
+  }
+});
+
 test('a hora que já passou é a de antes de agora, no mesmo dia', () => {
   const agora = new Date(2026, 0, 5, 8, 10);
   assert.equal(jaPassou('6:00', agora), true);
