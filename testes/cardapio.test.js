@@ -109,3 +109,7 @@ test('a hora quebrada leva os minutos que tem', () => {
   assert.equal(dizerHora('7:15'), '7h15');
   assert.equal(dizerHora('10:45'), '10h45');
 });
+
+test('o filtro de um tipo que não existe não mostra nada', () => {
+  assert.deepEqual(doTipo(cardapio, 'salgado de festa'), []);
+});
