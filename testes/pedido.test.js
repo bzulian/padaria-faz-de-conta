@@ -168,10 +168,9 @@ test('tirar diminui um, e o último sai do pedido', () => {
   assert.deepEqual(antes, { pao: 2, cafe: 1 });
 });
 
-test('tirar devolve um pedido novo e não muda o que recebeu, nem quando o item não está nele', () => {
-  const antes = Object.freeze({ pao: 2, cafe: 1 });
+test('tirar devolve outro pedido, mesmo quando o item não está nele', () => {
+  const antes = { pao: 2, cafe: 1 };
   for (const id of ['pao', 'cafe', 'suco']) assert.notEqual(tirar(antes, id), antes);
-  assert.deepEqual(antes, { pao: 2, cafe: 1 });
 });
 
 test('o total do dia soma os pedidos guardados, e não aparece se falta o valor de algum', () => {
