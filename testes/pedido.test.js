@@ -168,6 +168,11 @@ test('tirar diminui um, e o último sai do pedido', () => {
   assert.deepEqual(antes, { pao: 2, cafe: 1 });
 });
 
+test('tirar devolve outro pedido, mesmo quando o item não está nele', () => {
+  const antes = { pao: 2, cafe: 1 };
+  for (const id of ['pao', 'cafe', 'suco']) assert.notEqual(tirar(antes, id), antes);
+});
+
 test('o total do dia soma os pedidos guardados, e não aparece se falta o valor de algum', () => {
   assert.equal(somarDia([{ centavos: 120 }, { centavos: 1050 }]), 1170);
   assert.equal(somarDia([{ centavos: 120 }, { total: 'R$ 4,75' }]), undefined);
