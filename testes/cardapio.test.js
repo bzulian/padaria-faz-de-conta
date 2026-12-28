@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, procurar, tipos } from '../app/cardapio.js';
+import { acabouNoFim, detalhar, dizerHora, doTipo, formatarPreco, porPreco, primeiro, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -83,4 +83,13 @@ test('o primeiro vai para a frente, menos quando acabou', () => {
   const ids = (restam) => primeiro([{ id: 'pao', restam: 3 }, { id: 'cafe', restam }], 'cafe').map((i) => i.id);
   assert.deepEqual(ids(5), ['cafe', 'pao']);
   assert.deepEqual(ids(0), ['pao', 'cafe']);
+});
+
+test('a hora cheia se escreve sem os minutos', () => {
+  assert.equal(dizerHora('7:00'), '7h');
+  assert.equal(dizerHora('11:00'), '11h');
+});
+
+test('a hora e meia leva os minutos', () => {
+  assert.equal(dizerHora('8:30'), '8h30');
 });
