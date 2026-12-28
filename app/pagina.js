@@ -1,5 +1,5 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
-import { acabou, acabouNoFim, detalhar, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
+import { acabou, acabouNoFim, detalhar, dizerHora, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from './lembrar.js';
 import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
 
@@ -36,7 +36,7 @@ function desenharDia(agora) {
   const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(agora).replace('-feira', '');
   document.querySelector('#data').textContent = hoje[0].toUpperCase() + hoje.slice(1);
   document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia)}`;
-  horas = horasDeRetirada(doDia).map((opcao) => new Option(`Às ${opcao} · ${dizerPedidos(doDia, opcao)}`, opcao));
+  horas = horasDeRetirada(doDia).map((opcao) => new Option(`Às ${dizerHora(opcao)} · ${dizerPedidos(doDia, opcao)}`, opcao));
   hora.replaceChildren(semHora, ...horas);
   volta = dizerVolta(retirada, agora);
   for (const texto of lista.querySelectorAll('.volta')) texto.textContent = volta;

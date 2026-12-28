@@ -31,7 +31,7 @@ test('a folha traz nome, hora de retirada e itens, nesta ordem', () => {
   const pedido = { cafe: 1, pao: 2 };
   assert.deepEqual(montarFolha(pedido, cardapio, { nome: ' Freguês Inventado ', hora: '8:30' }), [
     ['Nome', 'Freguês Inventado'],
-    ['Hora de retirada', '8:30'],
+    ['Hora de retirada', '8h30'],
     ['1 × Café', 'R$ 4,75'],
     ['2 × Pão', 'R$ 2,40'],
   ]);
