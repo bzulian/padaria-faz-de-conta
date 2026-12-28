@@ -22,6 +22,10 @@ test('o pedido vazio tem zero itens', () => {
   assert.equal(contar({}), 0);
 });
 
+test('o pedido vazio soma zero centavos', () => {
+  assert.equal(somar({}, cardapio), 0);
+});
+
 test('cinco itens de três produtos contam cinco', () => {
   assert.equal(contar({ pao: 2, cafe: 2, suco: 1 }), 5);
 });
