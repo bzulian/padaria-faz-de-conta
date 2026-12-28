@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -126,6 +126,17 @@ test('a hora ainda vale no instante em que chega, e passa logo depois', () => {
   const agora = new Date(2026, 0, 5, 7, 30);
   assert.equal(jaPassou('7:30', agora), false);
   assert.equal(jaPassou('7:30', new Date(agora.getTime() + 1)), true);
+});
+
+test('o momento da retirada cai no mesmo dia, com os segundos zerados', () => {
+  const momento = momentoDe('7:30', new Date(2026, 0, 5, 9, 41, 27, 350));
+  assert.deepEqual(momento, new Date(2026, 0, 5, 7, 30));
+});
+
+test('achar o momento da retirada não muda o relógio recebido', () => {
+  const agora = new Date(2026, 0, 5, 9, 41);
+  momentoDe('7:30', agora);
+  assert.deepEqual(agora, new Date(2026, 0, 5, 9, 41));
 });
 
 test('cada hora diz quantos pedidos já tem', () => {
