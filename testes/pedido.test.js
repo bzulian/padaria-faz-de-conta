@@ -178,3 +178,9 @@ test('o total do dia soma os pedidos guardados, e não aparece se falta o valor 
   assert.equal(somarDia([{ centavos: 120 }, { total: 'R$ 4,75' }]), undefined);
   assert.equal(somarDia([]), undefined);
 });
+
+test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e na soma', () => {
+  assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
+  assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+  assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
