@@ -18,6 +18,10 @@ test('soma o pedido em centavos', () => {
   assert.equal(somar(pedido, cardapio), 715);
 });
 
+test('o pedido vazio tem zero itens', () => {
+  assert.equal(contar({}), 0);
+});
+
 test('lista o pedido para o papel, com o preço de cada linha', () => {
   const pedido = { cafe: 1, pao: 2 };
   assert.deepEqual(listar(pedido, cardapio), [
