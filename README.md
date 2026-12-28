@@ -16,7 +16,7 @@ Depois, abra `http://localhost:8000`. A página lê `dados/cardapio.json`, por i
 npm test
 ```
 
-Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo roda em poucos segundos. Se um teste falhar, o nome dele aparece na resposta.
+Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo roda em poucos segundos. Se um teste falhar, o nome dele aparece na resposta. O GitHub roda os mesmos testes a cada envio. As páginas do cardápio e do balcão não têm teste próprio: olhe as duas no celular.
 
 ## As duas partes
 
