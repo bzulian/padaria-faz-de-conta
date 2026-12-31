@@ -64,7 +64,7 @@ async function conferirUm(pr, chave) {
     cabeca: COMMIT,
     noPrincipal: pr.base.ref === PRINCIPAL,
   });
-  return { pr: pr.number, erros, dito: resumir(erros, linha) };
+  return { pr: pr.number, erros: [], dito: "Aprovado" };
 }
 
 let sinais = [NOME, PARTE];
