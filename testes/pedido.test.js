@@ -127,6 +127,10 @@ test('as horas de retirada seguem os dados, e intervalo zero é recusado', () =>
   assert.throws(() => horasDeRetirada({ das: '6:00', ate: '11:00', minutos: 0 }), /maior que zero/);
 });
 
+test('se a padaria abre e fecha na mesma hora, há uma hora só para retirar', () => {
+  assert.deepEqual(horasDeRetirada({ das: '7:30', ate: '7:30', minutos: 30 }), ['7:30']);
+});
+
 test('intervalo negativo, quebrado ou que não é número é recusado', () => {
   for (const minutos of [-30, 7.5, '30', undefined]) {
     assert.throws(() => horasDeRetirada({ das: '6:00', ate: '11:00', minutos }), /número inteiro de minutos/, String(minutos));
