@@ -26,6 +26,11 @@ test('pôr o que acabou no fim não mexe no cardápio que recebeu', () => {
   assert.deepEqual(balcao.map((i) => i.id), ['a', 'b']);
 });
 
+test('quando tudo acabou, a ordem fica igual', () => {
+  const tudoAcabou = cardapio.map((item) => ({ ...item, restam: 0 }));
+  assert.deepEqual(acabouNoFim(tudoAcabou), tudoAcabou);
+});
+
 test('bebida não tem fornada; o resto do cardápio tem', () => {
   for (const item of cardapio) {
     assert.equal('fornada' in item, item.tipo !== 'bebida', item.nome);
@@ -40,6 +45,10 @@ test('o detalhe diz a fornada só de quem tem', () => {
 
 test('os tipos não se repetem, e contam também o que se esgotou', () => {
   assert.deepEqual(tipos([{ tipo: 'pão', restam: 1 }, { tipo: 'bebida', restam: 0 }, { tipo: 'pão', restam: 2 }]), ['pão', 'bebida']);
+});
+
+test('cardápio vazio não tem tipo nenhum', () => {
+  assert.deepEqual(tipos([]), []);
 });
 
 test('o filtro mostra só o tipo escolhido; sem escolha, vem tudo', () => {
@@ -94,6 +103,12 @@ test('o primeiro vai para a frente, menos quando acabou', () => {
 test('pôr na frente um item que não existe deixa a ordem igual', () => {
   const balcao = [{ id: 'pao', restam: 3 }, { id: 'cafe', restam: 5 }];
   assert.deepEqual(primeiro(balcao, 'suco').map((i) => i.id), ['pao', 'cafe']);
+});
+
+test('pôr um item na frente não mexe no cardápio que recebeu', () => {
+  const balcao = [{ id: 'pao', restam: 3 }, { id: 'cafe', restam: 5 }];
+  assert.deepEqual(primeiro(balcao, 'cafe').map((i) => i.id), ['cafe', 'pao']);
+  assert.deepEqual(balcao.map((i) => i.id), ['pao', 'cafe']);
 });
 
 test('a hora cheia se escreve sem os minutos', () => {
