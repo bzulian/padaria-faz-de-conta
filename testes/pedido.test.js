@@ -112,6 +112,13 @@ test('sem dia diferente nos dados, todo dia tem o horário de sempre', () => {
   }
 });
 
+test('quando um dia só muda a hora de fechar, a hora de abrir é a de sempre', () => {
+  const retirada = { das: '7:30', ate: '11:00', minutos: 30, outrosDias: { quarta: { ate: '9:00' } } };
+  // 7 de janeiro de 2026 é quarta.
+  const quarta = retiradaDoDia(retirada, new Date(2026, 0, 7, 12));
+  assert.deepEqual(quarta, { das: '7:30', ate: '9:00', minutos: 30 });
+});
+
 test('o que acabou volta amanhã, e no sábado volta segunda, porque domingo não abre', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   // 4 de janeiro de 2026 é um domingo. As 23h59 provam que a conta é por dia, e não por 24 horas.
