@@ -103,6 +103,15 @@ test('cada dia da semana tem o horário do README, no alto e nas horas de retira
   });
 });
 
+test('sem dia diferente nos dados, todo dia tem o horário de sempre', () => {
+  const sempre = { das: '7:30', ate: '10:00', minutos: 30 };
+  for (let indice = 0; indice < 7; indice += 1) {
+    // 4 de janeiro de 2026 é domingo.
+    const dia = new Date(2026, 0, 4 + indice, 12);
+    assert.deepEqual(retiradaDoDia(sempre, dia), sempre, dia.toDateString());
+  }
+});
+
 test('o que acabou volta amanhã, e no sábado volta segunda, porque domingo não abre', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   // 4 de janeiro de 2026 é um domingo. As 23h59 provam que a conta é por dia, e não por 24 horas.
