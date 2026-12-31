@@ -27,6 +27,32 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 
 `app/pagina.js` liga as duas à página. A página do balcão é outra, `http://localhost:8000/balcao.html`: mostra os pedidos feitos hoje naquele mesmo aparelho e navegador. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.
 
+## O que há em cada arquivo
+
+Na pasta `dados`, o que cada arquivo guarda:
+
+- `dados/cardapio.json`: os produtos, cada um com o nome, o tipo, o preço em centavos, quantos restam e, no que vai ao forno, a hora da fornada.
+- `dados/pagina.json`: as regras do cardápio na página: com menos de quantos aparece o aviso de que resta pouco, até que horas é manhã e qual produto vem primeiro de manhã.
+- `dados/retirada.json`: a hora de abrir e a de fechar, o intervalo entre as horas de retirar, o que muda em cada dia da semana e quantos pedidos inventados cada hora já tem.
+- `dados/sabados.csv`: as vendas inventadas de seis sábados, uma linha por produto em cada sábado: quantos foram assados, quantos foram vendidos e a que horas acabou, se acabou.
+
+Na pasta `testes`, o que cada arquivo confere:
+
+- `testes/cardapio.test.js`: como se escrevem o preço e a hora, o filtro por tipo, a ordem por preço, o que acabou no fim da lista, o aviso de que resta pouco e se cada produto dos dados tem um código só dele, o preço e quanto resta.
+- `testes/lembrar.test.js`: se a escolha do freguês e os pedidos do dia ficam guardados no aparelho, se os pedidos saem na virada do dia e se nada quebra quando o aparelho não deixa guardar.
+- `testes/numero.test.js`: as regras do número do trabalho, uma a uma: o que faz um pull request passar e o que o faz ser recusado.
+- `testes/pedido.test.js`: a soma, a contagem e a folha do pedido, o limite do que resta, o total do dia, o horário de cada dia da semana e as horas de retirar.
+- `testes/publico.test.js`: se nenhum outro arquivo do repositório traz e-mail, telefone, página privada, caminho de computador, chave ou senha.
+- `testes/rodar.test.js`: a conferência do número do começo ao fim, com um GitHub imitado: que resposta ela deixa em cada pull request.
+
+Na pasta `app`, o que cada arquivo faz:
+
+- `app/balcao.js`: desenha a página do balcão, com os pedidos do dia e o total deles, e manda imprimir todos de uma vez.
+- `app/cardapio.js`: faz as contas do cardápio: escreve o preço e a hora, filtra por tipo, ordena por preço, põe no fim o que acabou e avisa quando resta pouco.
+- `app/lembrar.js`: guarda no aparelho a escolha do freguês e os pedidos do dia, lê os dois de volta e apaga os pedidos de outro dia.
+- `app/pagina.js`: desenha a página do cardápio, responde aos toques do freguês e monta a folha que vai para a impressora.
+- `app/pedido.js`: faz as contas do pedido: põe e tira itens, soma, prepara as linhas da folha e diz o horário do dia, as horas de retirar e quando volta o que acabou.
+
 ## Como se trabalha aqui
 
 As regras estão em [CLAUDE.md](CLAUDE.md). Em resumo: toda mudança tem um número de trabalho, vem num branch com esse número e entra por pull request.
