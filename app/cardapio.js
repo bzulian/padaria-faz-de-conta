@@ -10,6 +10,11 @@ export function dizerHora(hora) {
   return hora.replace(':', 'h').replace(/h00$/, 'h');
 }
 
+// `abaixoDe` vem em centavos. O que custa exatamente isso já não é baratinho.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
 export function acabou(item) {
   return item.restam === 0;
 }

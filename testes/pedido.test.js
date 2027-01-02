@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerSeAbriu, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -189,4 +189,40 @@ test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e n
   assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
   assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
   assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
+
+test('o convite do rodapé diz o próximo dia em que abre, com a hora daquele dia', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  // 4 de janeiro de 2026 é um domingo.
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((indice) => convidar(retirada, new Date(2026, 0, 4 + indice, 23, 59)));
+  assert.deepEqual(semana, [
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 6h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 6h',
+    'Volte segunda, a partir das 7h',
+  ]);
+});
+
+test('abre e fecha no instante exato, e no dia fechado está sempre fechado', () => {
+  const dia = { das: '6:00', ate: '11:00' };
+  const as = (...hora) => new Date(2026, 0, 7, ...hora);
+  assert.equal(dizerSeAbriu(dia, as(5, 59, 59)), 'fechado');
+  assert.equal(dizerSeAbriu(dia, as(6)), 'aberto agora');
+  assert.equal(dizerSeAbriu(dia, as(10, 59, 59)), 'aberto agora');
+  assert.equal(dizerSeAbriu(dia, as(11)), 'fechado');
+  assert.equal(dizerSeAbriu({ ...dia, fechada: true }, as(8)), 'fechado');
+});
+
+test('o café é de quem passa de R$ 50, e não de quem chega em R$ 50', async () => {
+  const { cafePorNossaContaAcimaDe } = JSON.parse(await readFile(new URL('../dados/pagina.json', import.meta.url), 'utf8'));
+  assert.equal(ganhaCafe(5000, cafePorNossaContaAcimaDe), false);
+  assert.equal(ganhaCafe(5001, cafePorNossaContaAcimaDe), true);
+});
+
+test('o total conta de zero até o valor, em centavos inteiros, e para nele', () => {
+  assert.deepEqual([-5, 0, 250, 499, 500, 900].map((passou) => contarAte(715, passou, 500)), [0, 0, 358, 714, 715, 715]);
+  assert.equal(contarAte(715, 0, 0), 715);
 });

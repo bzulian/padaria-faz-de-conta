@@ -1,5 +1,9 @@
 {
   "avisarComMenosDe": 10,
   "manhaAte": "12:00",
-  "primeiroDeManha": "cafe-coado"
+  "primeiroDeManha": "cafe-coado",
+  "baratinhoAbaixoDe": 500,
+  "cafePorNossaContaAcimaDe": 5000,
+  "contarOTotalEmMilesimos": 500,
+  "perguntarDepoisDeSegundos": 60
 }

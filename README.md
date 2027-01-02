@@ -22,8 +22,8 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 
 | Parte | O que faz | Onde está |
 |---|---|---|
-| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho; avisa quando resta pouco e, de manhã, põe o café primeiro | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json`, `dados/pagina.json` |
-| Pedidos | Soma o que o freguês escolheu, mostra quantos de cada item, tira um de cada vez e não deixa pedir mais do que resta; o horário no alto e as horas de retirar seguem o dia da semana; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total; ao imprimir, o pedido fica guardado no aparelho, e o balcão imprime todos os do dia de uma vez e mostra o total do dia embaixo deles; os guardados se apagam à meia-noite, se a página do balcão estiver aberta, ou, se não, na próxima vez que alguém abrir uma das duas páginas, o que pode ser dias depois | `app/pedido.js`, `app/lembrar.js`, `app/balcao.js`, `dados/retirada.json` |
+| Cardápio | Mostra o que ainda tem, com o preço, e no fim o que acabou; filtra por tipo e ordena por preço; a escolha fica lembrada no aparelho; avisa quando resta pouco, marca o que é baratinho e, de manhã, põe o café primeiro | `app/cardapio.js`, `app/lembrar.js`, `dados/cardapio.json`, `dados/pagina.json` |
+| Pedidos | Soma o que o freguês escolheu, com o total contando de zero até o valor, avisa quem ganhou o café, mostra quantos de cada item, tira um de cada vez e não deixa pedir mais do que resta; o horário no alto, o convite do rodapé e as horas de retirar seguem o dia da semana; depois de um minuto parada, a página pergunta se o freguês ainda está aí; o freguês escolhe a hora de retirar, entre as que ainda não passaram, e vê quantos pedidos (inventados) cada uma já tem; a folha impressa traz o nome da padaria no alto, o nome do freguês, a hora, os itens e o total; ao imprimir, o pedido fica guardado no aparelho, e o balcão imprime todos os do dia de uma vez e mostra o total do dia embaixo deles; os guardados se apagam à meia-noite, se a página do balcão estiver aberta, ou, se não, na próxima vez que alguém abrir uma das duas páginas, o que pode ser dias depois | `app/pedido.js`, `app/lembrar.js`, `app/balcao.js`, `dados/retirada.json` |
 
 `app/pagina.js` liga as duas à página. A página do balcão é outra, `http://localhost:8000/balcao.html`: mostra os pedidos feitos hoje naquele mesmo aparelho e navegador. `dados/sabados.csv` guarda seis sábados de vendas inventadas, para estudos.
 
@@ -32,7 +32,7 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 Na pasta `dados`, o que cada arquivo guarda:
 
 - `dados/cardapio.json`: os produtos, cada um com o nome, o tipo, o preço em centavos, quantos restam e, no que vai ao forno, a hora da fornada.
-- `dados/pagina.json`: as regras do cardápio na página: com menos de quantos aparece o aviso de que resta pouco, até que horas é manhã e qual produto vem primeiro de manhã.
+- `dados/pagina.json`: as regras do cardápio na página: com menos de quantos aparece o aviso de que resta pouco, até que horas é manhã, qual produto vem primeiro de manhã, abaixo de quanto um item é baratinho, acima de quanto o café é por nossa conta, em quanto tempo o total conta e depois de quanto tempo parada a página pergunta.
 - `dados/retirada.json`: a hora de abrir e a de fechar, o intervalo entre as horas de retirar, o que muda em cada dia da semana e quantos pedidos inventados cada hora já tem.
 - `dados/sabados.csv`: as vendas inventadas de seis sábados, uma linha por produto em cada sábado: quantos foram assados, quantos foram vendidos e a que horas acabou, se acabou.
 
@@ -48,10 +48,10 @@ Na pasta `testes`, o que cada arquivo confere:
 Na pasta `app`, o que cada arquivo faz:
 
 - `app/balcao.js`: desenha a página do balcão, com os pedidos do dia e o total deles, e manda imprimir todos de uma vez.
-- `app/cardapio.js`: faz as contas do cardápio: escreve o preço e a hora, filtra por tipo, ordena por preço, põe no fim o que acabou e avisa quando resta pouco.
+- `app/cardapio.js`: faz as contas do cardápio: escreve o preço e a hora, filtra por tipo, ordena por preço, põe no fim o que acabou, avisa quando resta pouco e diz o que é baratinho.
 - `app/lembrar.js`: guarda no aparelho a escolha do freguês e os pedidos do dia, lê os dois de volta e apaga os pedidos de outro dia.
 - `app/pagina.js`: desenha a página do cardápio, responde aos toques do freguês e monta a folha que vai para a impressora.
-- `app/pedido.js`: faz as contas do pedido: põe e tira itens, soma, prepara as linhas da folha e diz o horário do dia, as horas de retirar e quando volta o que acabou.
+- `app/pedido.js`: faz as contas do pedido: põe e tira itens, soma, prepara as linhas da folha e diz o horário do dia, se está aberto agora, as horas de retirar, quando volta o que acabou, quem ganha o café e o convite do rodapé.
 
 ## Como se trabalha aqui
 
@@ -73,6 +73,8 @@ Na sexta também, às 7h.
 
 No alto da página, o dia da semana vem sem “-feira”: segunda, terça, quarta, quinta, sexta.
 
-No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”.
+No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”, e ao lado “aberto agora” ou “fechado”.
+
+No rodapé, o convite diz o próximo dia em que a padaria abre e a hora: “Volte amanhã, a partir das 6h” ou, no sábado, “Volte segunda, a partir das 7h”.
 
 No cardápio, quando resta pouco, o aviso diz “só restam 9”, e, quando é um, “só resta 1”.
