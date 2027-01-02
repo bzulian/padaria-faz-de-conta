@@ -41,6 +41,16 @@ export function somar(pedido, cardapio) {
   );
 }
 
+// O café é por conta da casa para quem passa do limite; o valor igual ao limite ainda não passa.
+export function ganhaCafe(centavos, acimaDe) {
+  return centavos > acimaDe;
+}
+
+// O que o total mostra enquanto conta de zero até o valor: `passou` e `dura` na mesma medida de tempo.
+export function contarAte(centavos, passou, dura) {
+  return passou >= dura ? centavos : Math.round(centavos * Math.max(0, passou) / dura);
+}
+
 // O total do dia, em centavos, dos pedidos guardados. Sem pedido, ou com algum guardado sem os centavos, não há total a dizer.
 export function somarDia(pedidos) {
   if (pedidos.length === 0 || !pedidos.every(({ centavos }) => Number.isInteger(centavos))) return undefined;
@@ -58,15 +68,26 @@ export function retiradaDoDia({ outrosDias = {}, ...sempre }, agora) {
   return { ...sempre, ...outrosDias[DIAS[agora.getDay()]] };
 }
 
-// Quando volta o que acabou: amanhã, ou o próximo dia em que a padaria abre, se amanhã ela não abre.
-export function dizerVolta(retirada, agora) {
+// O próximo dia em que a padaria abre: amanhã, ou o primeiro depois, se amanhã ela não abre.
+function proximoDia(retirada, agora) {
   const volta = new Date(agora);
   let dias = 0;
   do {
     volta.setDate(volta.getDate() + 1);
     dias += 1;
   } while (dias < DIAS.length && retiradaDoDia(retirada, volta).fechada);
-  return dias === 1 ? 'Volta amanhã' : `Volta ${DIAS[volta.getDay()]}`;
+  return { quando: dias === 1 ? 'amanhã' : DIAS[volta.getDay()], das: retiradaDoDia(retirada, volta).das };
+}
+
+// Quando volta o que acabou.
+export function dizerVolta(retirada, agora) {
+  return `Volta ${proximoDia(retirada, agora).quando}`;
+}
+
+// O convite do rodapé, com a hora em que a padaria abre naquele dia.
+export function dizerConvite(retirada, agora) {
+  const { quando, das } = proximoDia(retirada, agora);
+  return `Volte ${quando}, a partir das ${dizerHora(das)}`;
 }
 
 // As horas em que se pode retirar, da primeira à última, contando as duas. Os números vêm de dados/retirada.json.
@@ -88,6 +109,20 @@ export function dizerHorario({ das, ate, fechada }) {
   if (fechada) return 'hoje não abre';
   const [abre, fecha] = [das, ate].map(dizerHora);
   return `aberta das ${abre} às ${fecha}`;
+}
+
+// Na hora de abrir já está aberto; na de fechar, já não está.
+export function dizerAberto({ das, ate, fechada }, agora) {
+  return !fechada && momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora) ? 'aberto agora' : 'fechado';
+}
+
+// O próximo momento em que algo do dia muda na página: uma hora de retirar, a de fechar ou a virada do dia.
+export function proximaMudanca(doDia, agora) {
+  const virada = new Date(agora);
+  virada.setDate(virada.getDate() + 1);
+  virada.setHours(0, 0, 0, 0);
+  const momentos = [...horasDeRetirada(doDia), doDia.ate].map((hora) => momentoDe(hora, agora)).filter((momento) => momento >= agora);
+  return new Date(Math.min(virada, ...momentos));
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.
