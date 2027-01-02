@@ -43,6 +43,11 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+// O preço igual ao limite já não é baratinho.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
 // O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
 // Só o que vai ao forno tem fornada; bebida não tem.
 export function detalhar(item, avisarComMenosDe) {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, dizerAberto, dizerConvite, dizerHorario, dizerPedidos, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, proximaMudanca, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -189,4 +189,42 @@ test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e n
   assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
   assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
   assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
+
+test('ganha o café quem passa do limite, e não quem chega nele', () => {
+  assert.equal(ganhaCafe(5000, 5000), false);
+  assert.equal(ganhaCafe(5001, 5000), true);
+});
+
+test('o total conta de zero até o valor, sempre em centavos inteiros, e para nele', () => {
+  assert.equal(contarAte(715, 0, 500), 0);
+  assert.equal(contarAte(715, 250, 500), 358);
+  assert.equal(contarAte(715, 500, 500), 715);
+  assert.equal(contarAte(715, 9000, 500), 715);
+});
+
+test('está aberto da hora de abrir até antes da de fechar, e nunca no dia fechado', () => {
+  const dia = { das: '6:00', ate: '11:00' };
+  const as = (hora, minuto) => new Date(2026, 0, 7, hora, minuto);
+  assert.equal(dizerAberto(dia, as(5, 59)), 'fechado');
+  assert.equal(dizerAberto(dia, as(6, 0)), 'aberto agora');
+  assert.equal(dizerAberto(dia, as(10, 59)), 'aberto agora');
+  assert.equal(dizerAberto(dia, as(11, 0)), 'fechado');
+  assert.equal(dizerAberto({ ...dia, fechada: true }, as(8, 0)), 'fechado');
+});
+
+test('o convite diz o próximo dia em que a padaria abre, com a hora daquele dia', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  assert.equal(dizerConvite(retirada, new Date(2026, 0, 6, 9)), 'Volte amanhã, a partir das 6h');
+  assert.equal(dizerConvite(retirada, new Date(2026, 0, 7, 9)), 'Volte amanhã, a partir das 7h');
+  assert.equal(dizerConvite(retirada, new Date(2026, 0, 10, 9)), 'Volte segunda, a partir das 7h');
+});
+
+test('a próxima mudança é a hora seguinte, a de fechar ou a virada do dia', () => {
+  const dia = { das: '6:00', ate: '11:15', minutos: 30 };
+  const em = (hora, minuto) => proximaMudanca(dia, new Date(2026, 0, 7, hora, minuto));
+  assert.deepEqual(em(5, 0), new Date(2026, 0, 7, 6));
+  assert.deepEqual(em(8, 10), new Date(2026, 0, 7, 8, 30));
+  assert.deepEqual(em(11, 1), new Date(2026, 0, 7, 11, 15));
+  assert.deepEqual(em(12, 0), new Date(2026, 0, 8));
 });

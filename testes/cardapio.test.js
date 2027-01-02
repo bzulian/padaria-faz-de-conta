@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { acabouNoFim, detalhar, dizerHora, doTipo, formatarPreco, porPreco, primeiro, procurar, tipos } from '../app/cardapio.js';
+import { acabouNoFim, baratinho, detalhar, dizerHora, doTipo, formatarPreco, porPreco, primeiro, procurar, tipos } from '../app/cardapio.js';
 
 const cardapio = JSON.parse(await readFile(new URL('../dados/cardapio.json', import.meta.url), 'utf8'));
 
@@ -128,4 +128,9 @@ test('a hora quebrada leva os minutos que tem', () => {
 test('o filtro de um tipo que não existe não mostra nada', () => {
   assert.deepEqual(doTipo(cardapio, 'salgado de festa'), []);
   assert.deepEqual(doTipo([], 'doce'), []);
+});
+
+test('baratinho é o que custa menos que o limite, e não o que custa igual', () => {
+  assert.equal(baratinho({ centavos: 499 }, 500), true);
+  assert.equal(baratinho({ centavos: 500 }, 500), false);
 });
