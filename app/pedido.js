@@ -137,7 +137,10 @@ export function momentoDe(hora, agora) {
 }
 
 export function meiaNoite(agora) {
-  return new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  const amanha = new Date(agora);
+  amanha.setDate(amanha.getDate() + 1);
+  amanha.setHours(0, 0, 0, 0);
+  return amanha;
 }
 
 export function jaPassou(hora, agora) {
