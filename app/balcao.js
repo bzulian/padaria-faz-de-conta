@@ -1,8 +1,9 @@
 // A página do balcão: os pedidos feitos hoje neste aparelho, e um toque para imprimir todos.
 import { formatarPreco } from './cardapio.js';
 import { lerPedidos, mudouPedidos, podeGuardar } from './lembrar.js';
-import { somarDia } from './pedido.js';
+import { convidar, meiaNoite, somarDia } from './pedido.js';
 
+const retirada = await (await fetch('dados/retirada.json')).json();
 const quantos = document.querySelector('#quantos');
 const todos = document.querySelector('#todos');
 const feitos = document.querySelector('#feitos');
@@ -24,6 +25,7 @@ function desenharFeito({ linhas, total }) {
   const feito = modelo.content.cloneNode(true);
   feito.querySelector('ul').append(...linhas.map(desenharLinha));
   feito.querySelector('strong').textContent = total;
+  feito.querySelector('.convite').textContent = convidar(retirada, new Date());
   feito.querySelector('.ano').textContent = ` · ${new Date().getFullYear()}`;
   return feito;
 }
@@ -39,11 +41,9 @@ function desenhar() {
   dia.hidden = soma === undefined;
   if (soma !== undefined) dia.querySelector('strong').textContent = formatarPreco(soma);
   // À meia-noite, os pedidos do dia saem da tela e do aparelho.
-  const amanha = new Date();
-  amanha.setDate(amanha.getDate() + 1);
-  amanha.setHours(0, 0, 0, 0);
+  const agora = new Date();
   clearTimeout(virada);
-  virada = setTimeout(desenhar, amanha - new Date());
+  virada = setTimeout(desenhar, meiaNoite(agora) - agora);
 }
 
 desenhar();

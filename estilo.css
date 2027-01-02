@@ -13,6 +13,8 @@ body { background: var(--fundo); color: var(--texto); font: 16px/1.35 system-ui,
 main { max-width: 30rem; margin: 0 auto; padding: 1rem; min-height: 100dvh; display: flex; flex-direction: column; gap: .75rem; }
 h1 { font-size: 1.15rem; letter-spacing: -.01em; }
 header p { color: var(--suave); font-size: .875rem; }
+/* A data mais comprida, com o horário e o aberta agora, cabe numa linha. */
+header p:first-child { font-size: .78rem; }
 .escolhas { display: flex; gap: .75rem; }
 select, input { flex: auto; min-width: 0; min-height: 2.75rem; padding: 0 .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; color: inherit; font: inherit; }
 ul { list-style: none; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; overflow: hidden; }
@@ -25,16 +27,23 @@ li button:enabled:hover { background: color-mix(in srgb, var(--crosta) 9%, trans
 .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li .menos { flex: none; display: block; width: 2.75rem; padding: 0; border-left: 1px solid var(--linha); color: var(--crosta); font-size: 1.25rem; text-align: center; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
+.marca { padding: 0 .4rem; border: 1px solid var(--linha); border-radius: 1rem; color: var(--suave); font-size: .75rem; font-weight: 400; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; line-height: 1.2; }
 .pedido strong { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+/* Fica na borda do pedido, e por isso não aumenta a página. */
+#cafe { position: absolute; top: -.7rem; left: .9rem; padding: 0 .6rem; background: var(--cartao); border: 1px solid var(--suave); border-radius: 1rem; font-size: .8125rem; font-weight: 600; }
+#cafe[hidden] { display: none; }
 .quem { flex-basis: 100%; min-width: 0; display: flex; gap: .5rem; }
 .quem > * { padding: 0 .6rem; }
 .quem input { flex: 1 1 0; }
 .quem select { flex: 0 1 auto; }
 ::placeholder { color: var(--suave); opacity: 1; }
 .pedido button { border: 1px solid var(--suave); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; padding: .3rem .7rem; cursor: pointer; }
+dialog { margin: auto; padding: 1.25rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; color: inherit; text-align: center; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog button { min-height: 2.75rem; margin-top: .75rem; padding: 0 1.1rem; border: 1px solid var(--suave); border-radius: .75rem; background: none; color: inherit; font: inherit; cursor: pointer; }
 footer { color: var(--suave); font-size: .875rem; text-align: center; }
 :focus-visible { outline: 2px solid var(--crosta); outline-offset: -2px; }
 #folha { display: none; }
@@ -54,6 +63,7 @@ article h2 { font-size: 1.15rem; letter-spacing: -.01em; }
 /* No papel, com algo no pedido, sai só o pedido, com o nome da padaria no alto. Sem pedido, sai a página, como antes. */
 @media print {
   :root { color-scheme: light; }
+  dialog, #cafe { display: none; }
   main:has(#folha > li) {
     min-height: 0;
     header p:first-child, #lista, .escolhas, button, select, input, #itens { display: none; }
