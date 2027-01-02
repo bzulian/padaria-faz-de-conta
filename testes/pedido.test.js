@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerVolta, estaAberta, ganhaCafe, horasDeRetirada, jaPassou, listar, meiaNoite, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -189,4 +189,34 @@ test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e n
   assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
   assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
   assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
+
+test('o café por nossa conta vem acima do limite, e não nele', () => {
+  assert.equal(ganhaCafe(5000, 5000), false);
+  assert.equal(ganhaCafe(5001, 5000), true);
+});
+
+test('o total conta de zero até o valor, sempre em centavos inteiros', () => {
+  assert.equal(contarAte(715, 0, 500), 0);
+  assert.equal(contarAte(715, 250, 500), 358);
+  assert.equal(contarAte(715, 500, 500), 715);
+  assert.equal(contarAte(715, 9000, 500), 715);
+});
+
+const semana = { das: '6:00', ate: '11:00', outrosDias: { domingo: { fechada: true }, segunda: { das: '7:00' } } };
+
+test('está aberta da hora de abrir até antes da hora de fechar', () => {
+  const quarta = (hora, minuto) => estaAberta(semana, new Date(2027, 0, 6, hora, minuto));
+  assert.deepEqual([quarta(5, 59), quarta(6, 0), quarta(10, 59), quarta(11, 0)], [false, true, true, false]);
+  assert.equal(estaAberta({ ...semana, fechada: true }, new Date(2027, 0, 3, 8)), false);
+});
+
+test('o convite diz o próximo dia em que abre, e a hora desse dia', () => {
+  assert.equal(convidar(semana, new Date(2027, 0, 5, 9)), 'Volte amanhã, a partir das 6h');
+  assert.equal(convidar(semana, new Date(2027, 0, 2, 9)), 'Volte segunda, a partir das 7h');
+  assert.equal(convidar(semana, new Date(2027, 0, 3, 9)), 'Volte amanhã, a partir das 7h');
+});
+
+test('a meia-noite é o começo do dia seguinte, também no fim do ano', () => {
+  assert.deepEqual(meiaNoite(new Date(2026, 11, 31, 18, 15)), new Date(2027, 0, 1));
 });

@@ -10,7 +10,7 @@
 <body>
   <main>
     <header>
-      <p><span id="data"></span><span id="horario"></span></p>
+      <p><span id="data"></span><span id="horario"></span><span id="agora"></span></p>
       <h1>Padaria Faz de Conta</h1>
       <p>Padaria inventada: nada aqui está à venda.</p>
     </header>
@@ -21,15 +21,22 @@
       <strong id="total"></strong>
       <button type="button" id="imprimir">Imprimir</button>
       <button type="button" id="limpar">Esvaziar</button>
+      <p id="cafe" hidden>Café por nossa conta</p>
       <div class="quem">
         <input id="nome" aria-label="Seu nome" placeholder="Seu nome" autocomplete="name" required pattern=".*\S.*" title="Escreva o seu nome">
       </div>
     </section>
     <footer>
-      <p>Volte sempre</p>
+      <p id="convite"></p>
       <p>Rua do Faz de Conta, 0<span id="ano"></span></p>
     </footer>
   </main>
+  <dialog id="parada" closedby="any" aria-labelledby="pergunta">
+    <form method="dialog">
+      <p id="pergunta">Ainda está aí?</p>
+      <button>Estou aqui</button>
+    </form>
+  </dialog>
   <script type="module" src="app/pagina.js"></script>
 </body>
 </html>

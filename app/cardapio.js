@@ -50,6 +50,11 @@ export function detalhar(item, avisarComMenosDe) {
   return item.fornada ? `fornada a partir das ${dizerHora(item.fornada)}` : '';
 }
 
+// Abaixo do limite, e não nele, o item ganha a marca.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
 export function procurar(cardapio, id) {
   const item = cardapio.find((i) => i.id === id);
   if (!item) throw new Error(`Não existe no cardápio: ${id}`);
