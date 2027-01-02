@@ -10,6 +10,11 @@ export function dizerHora(hora) {
   return hora.replace(':', 'h').replace(/h00$/, 'h');
 }
 
+// `abaixoDe` vem em centavos. O que custa exatamente isso já não é baratinho.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
 export function acabou(item) {
   return item.restam === 0;
 }
@@ -44,10 +49,10 @@ export function porPreco(cardapio, ordem) {
 }
 
 // O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
-// Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item, avisarComMenosDe) {
+// Só o que vai ao forno tem fornada; bebida não tem. No que é baratinho, a marca entra no lugar dela.
+export function detalhar(item, avisarComMenosDe, barato = false) {
   if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'só resta 1' : `só restam ${item.restam}`;
-  return item.fornada ? `fornada a partir das ${dizerHora(item.fornada)}` : '';
+  return item.fornada && !barato ? `fornada a partir das ${dizerHora(item.fornada)}` : '';
 }
 
 export function procurar(cardapio, id) {
