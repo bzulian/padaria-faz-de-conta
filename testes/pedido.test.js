@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerSeAbriu, dizerTotal, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -77,20 +77,20 @@ test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {
 
 test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
-  assert.equal(dizerHorario(retirada), 'aberta das 6h às 11h');
-  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'aberta das 7h30 às 10h');
+  assert.equal(dizerHorario(retirada), 'das 6h às 11h');
+  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'das 7h30 às 10h');
 });
 
 test('cada dia da semana tem o horário do README, no alto e nas horas de retirada', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   const semana = [
     ['domingo', 'hoje não abre', undefined, 0],
-    ['segunda', 'aberta das 7h às 11h', '7:00', 9],
-    ['terça', 'aberta das 7h às 11h', '7:00', 9],
-    ['quarta', 'aberta das 6h às 11h', '6:00', 11],
-    ['quinta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sexta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sábado', 'aberta das 6h às 11h', '6:00', 11],
+    ['segunda', 'das 7h às 11h', '7:00', 9],
+    ['terça', 'das 7h às 11h', '7:00', 9],
+    ['quarta', 'das 6h às 11h', '6:00', 11],
+    ['quinta', 'das 7h às 11h', '7:00', 9],
+    ['sexta', 'das 7h às 11h', '7:00', 9],
+    ['sábado', 'das 6h às 11h', '6:00', 11],
   ];
   semana.forEach(([dia, horario, primeira, quantas], indice) => {
     // 4 de janeiro de 2026 é domingo.
@@ -111,6 +111,33 @@ test('o que acabou volta amanhã, e no sábado volta segunda, porque domingo nã
   // Dois dias fechados seguidos, e na virada do mês: 31 de janeiro de 2026 é um sábado.
   const comSegundaFechada = { outrosDias: { domingo: { fechada: true }, segunda: { fechada: true } } };
   assert.equal(dizerVolta(comSegundaFechada, new Date(2026, 0, 31)), 'Volta terça');
+});
+
+test('o convite diz o próximo dia em que a padaria abre, e a hora daquele dia', () => {
+  const retirada = { das: '6:00', outrosDias: { domingo: { fechada: true }, segunda: { das: '7:00' } } };
+  // 5, 9 e 10 de janeiro de 2026 são segunda, sexta e sábado.
+  assert.equal(convidar(retirada, new Date(2026, 0, 5)), 'Volte amanhã, a partir das 6h');
+  assert.equal(convidar(retirada, new Date(2026, 0, 9)), 'Volte amanhã, a partir das 6h');
+  assert.equal(convidar(retirada, new Date(2026, 0, 10)), 'Volte segunda, a partir das 7h');
+});
+
+test('abre na hora de abrir, fecha na hora de fechar, e no dia fechado não abre', () => {
+  const as = (...hora) => dizerSeAbriu({ das: '6:00', ate: '11:00' }, new Date(2026, 0, 7, ...hora));
+  assert.equal(as(5, 59, 59), 'fechado');
+  assert.equal(as(6), 'aberto agora');
+  assert.equal(as(10, 59, 59), 'aberto agora');
+  assert.equal(as(11), 'fechado');
+  assert.equal(dizerSeAbriu({ das: '6:00', ate: '11:00', fechada: true }, new Date(2026, 0, 4, 8)), 'fechado');
+});
+
+test('o café é de quem passa do valor, e não de quem chega nele', () => {
+  assert.equal(dizerTotal(0, 0, 5000), 'Toque num item para começar');
+  assert.equal(dizerTotal(3, 5000, 5000), 'Total');
+  assert.equal(dizerTotal(3, 5001, 5000), 'Café por nossa conta');
+});
+
+test('o total conta de zero até o valor, em centavos inteiros, e para nele', () => {
+  assert.deepEqual([-1, 0, 250, 499, 500, 900].map((passou) => contarAte(675, passou, 500)), [0, 0, 337, 673, 675, 675]);
 });
 
 test('as horas de retirada seguem os dados, e intervalo zero é recusado', () => {
