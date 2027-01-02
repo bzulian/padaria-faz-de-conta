@@ -135,3 +135,10 @@ test('baratinho é o que custa menos de R$ 5, e R$ 5 certos já não é', async 
   assert.equal(baratinho({ centavos: 499 }, baratinhoAbaixoDe), true);
   assert.equal(baratinho({ centavos: 500 }, baratinhoAbaixoDe), false);
 });
+
+test('no que é baratinho, a fornada dá lugar à marca, e o aviso de que resta pouco continua', () => {
+  const pao = { fornada: '7:00', restam: 84 };
+  assert.equal(detalhar(pao, 10), 'fornada a partir das 7h');
+  assert.equal(detalhar(pao, 10, true), '');
+  assert.equal(detalhar({ ...pao, restam: 3 }, 10, true), 'só restam 3');
+});

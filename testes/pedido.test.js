@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerSeAbriu, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -77,26 +77,28 @@ test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {
 
 test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
-  assert.equal(dizerHorario(retirada), 'aberta das 6h às 11h');
-  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'aberta das 7h30 às 10h');
+  const agora = new Date(2026, 0, 7, 8);
+  assert.equal(dizerHorario(retirada, agora), 'das 6h às 11h · aberto agora');
+  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }, agora), 'das 7h30 às 10h · aberto agora');
 });
 
 test('cada dia da semana tem o horário do README, no alto e nas horas de retirada', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   const semana = [
     ['domingo', 'hoje não abre', undefined, 0],
-    ['segunda', 'aberta das 7h às 11h', '7:00', 9],
-    ['terça', 'aberta das 7h às 11h', '7:00', 9],
-    ['quarta', 'aberta das 6h às 11h', '6:00', 11],
-    ['quinta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sexta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sábado', 'aberta das 6h às 11h', '6:00', 11],
+    ['segunda', 'das 7h às 11h · fechado', '7:00', 9],
+    ['terça', 'das 7h às 11h · fechado', '7:00', 9],
+    ['quarta', 'das 6h às 11h · fechado', '6:00', 11],
+    ['quinta', 'das 7h às 11h · fechado', '7:00', 9],
+    ['sexta', 'das 7h às 11h · fechado', '7:00', 9],
+    ['sábado', 'das 6h às 11h · fechado', '6:00', 11],
   ];
   semana.forEach(([dia, horario, primeira, quantas], indice) => {
     // 4 de janeiro de 2026 é domingo.
-    const doDia = retiradaDoDia(retirada, new Date(2026, 0, 4 + indice, 12));
+    const meioDia = new Date(2026, 0, 4 + indice, 12);
+    const doDia = retiradaDoDia(retirada, meioDia);
     const horas = horasDeRetirada(doDia);
-    assert.equal(dizerHorario(doDia), horario, dia);
+    assert.equal(dizerHorario(doDia, meioDia), horario, dia);
     assert.equal(horas[0], primeira, dia);
     assert.equal(horas.length, quantas, dia);
     assert.equal(horas.at(-1), quantas ? '11:00' : undefined, dia);
@@ -206,14 +208,14 @@ test('o convite do rodapé diz o próximo dia em que abre, com a hora daquele di
   ]);
 });
 
-test('abre e fecha no instante exato, e no dia fechado está sempre fechado', () => {
+test('abre e fecha no instante exato, e no dia fechado só diz que não abre', () => {
   const dia = { das: '6:00', ate: '11:00' };
   const as = (...hora) => new Date(2026, 0, 7, ...hora);
-  assert.equal(dizerSeAbriu(dia, as(5, 59, 59)), 'fechado');
-  assert.equal(dizerSeAbriu(dia, as(6)), 'aberto agora');
-  assert.equal(dizerSeAbriu(dia, as(10, 59, 59)), 'aberto agora');
-  assert.equal(dizerSeAbriu(dia, as(11)), 'fechado');
-  assert.equal(dizerSeAbriu({ ...dia, fechada: true }, as(8)), 'fechado');
+  assert.equal(dizerHorario(dia, as(5, 59, 59)), 'das 6h às 11h · fechado');
+  assert.equal(dizerHorario(dia, as(6)), 'das 6h às 11h · aberto agora');
+  assert.equal(dizerHorario(dia, as(10, 59, 59)), 'das 6h às 11h · aberto agora');
+  assert.equal(dizerHorario(dia, as(11)), 'das 6h às 11h · fechado');
+  assert.equal(dizerHorario({ ...dia, fechada: true }, as(8)), 'hoje não abre');
 });
 
 test('o café é de quem passa de R$ 50, e não de quem chega em R$ 50', async () => {

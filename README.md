@@ -73,7 +73,9 @@ Na sexta também, às 7h.
 
 No alto da página, o dia da semana vem sem “-feira”: segunda, terça, quarta, quinta, sexta.
 
-No alto da página, depois do dia, vem “aberta das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”, e ao lado “aberto agora” ou “fechado”.
+No alto da página, depois do dia, vem “das 6h às 11h · aberto agora”, “das 6h às 11h · fechado” ou “hoje não abre”, sem a palavra “horário”.
+
+No cardápio, a marca “baratinho” entra no lugar da hora da fornada.
 
 No rodapé, o convite diz o próximo dia em que a padaria abre e a hora: “Volte amanhã, a partir das 6h” ou, no sábado, “Volte segunda, a partir das 7h”.
 

@@ -104,17 +104,13 @@ export function horasDeRetirada({ das, ate, minutos, fechada }) {
   return horas;
 }
 
-// O horário em palavras, com os mesmos dados da retirada: aberta das 6h às 11h, aberta das 7h30 às 11h, ou hoje não abre.
-export function dizerHorario({ das, ate, fechada }) {
+// O horário em palavras, com os mesmos dados da retirada, e se está aberto: das 6h às 11h · aberto agora, das 7h30 às 11h · fechado, ou hoje não abre.
+// Abre na hora de abrir e fecha na hora de fechar, no instante exato.
+export function dizerHorario({ das, ate, fechada }, agora) {
   if (fechada) return 'hoje não abre';
   const [abre, fecha] = [das, ate].map(dizerHora);
-  return `aberta das ${abre} às ${fecha}`;
-}
-
-// Abre na hora de abrir e fecha na hora de fechar, no instante exato.
-export function dizerSeAbriu({ das, ate, fechada }, agora) {
-  const aberta = !fechada && momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora);
-  return aberta ? 'aberto agora' : 'fechado';
+  const aberto = momentoDe(das, agora) <= agora && agora < momentoDe(ate, agora);
+  return `das ${abre} às ${fecha} · ${aberto ? 'aberto agora' : 'fechado'}`;
 }
 
 // Quantos pedidos já há numa hora, em palavras. A hora que não está nos dados ainda não tem nenhum.

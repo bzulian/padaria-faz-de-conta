@@ -1,7 +1,7 @@
 // Liga o cardápio e o pedido à página. As contas moram nos outros arquivos.
 import { acabou, acabouNoFim, baratinho, detalhar, dizerHora, doTipo, formatarPreco, porPreco, primeiro, tipos } from './cardapio.js';
 import { gravarEscolha, gravarPedido, lerEscolha, lerPedidos } from './lembrar.js';
-import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerSeAbriu, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, momentoDe, montarFolha, retiradaDoDia, somar, tirar } from './pedido.js';
 
 const cardapio = await (await fetch('dados/cardapio.json')).json();
 const retirada = await (await fetch('dados/retirada.json')).json();
@@ -47,7 +47,7 @@ function desenharDia(agora) {
 function desenharHoras() {
   const agora = new Date();
   desenharDia(agora);
-  document.querySelector('#horario').textContent = `${dizerHorario(doDia)} · ${dizerSeAbriu(doDia, agora)}`;
+  document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia, agora)}`;
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
@@ -155,14 +155,17 @@ function desenharItem(item) {
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
   const quantidade = pedido[item.id] ?? 0;
-  detalhe.textContent = quantidade ? `${quantidade} no pedido` : detalhar(item, regras.avisarComMenosDe);
+  const barato = baratinho(item, regras.baratinhoAbaixoDe);
+  const texto = quantidade ? `${quantidade} no pedido` : detalhar(item, regras.avisarComMenosDe, barato);
+  if (barato) {
+    const marca = document.createElement('strong');
+    marca.textContent = 'baratinho';
+    detalhe.append(marca, texto && ` · ${texto}`);
+  } else {
+    detalhe.textContent = texto;
+  }
   preco.className = 'preco';
   preco.textContent = formatarPreco(item.centavos);
-  if (baratinho(item, regras.baratinhoAbaixoDe)) {
-    const marca = document.createElement('small');
-    marca.textContent = 'baratinho';
-    preco.prepend(marca, ' ');
-  }
   botao.append(nome, preco, detalhe);
   botao.addEventListener('click', () => {
     try {
