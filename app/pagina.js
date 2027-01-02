@@ -54,8 +54,12 @@ function desenharHoras() {
   // Depois da última hora, ou no dia fechado, não há o que escolher, e a folha sai sem ela.
   hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
-  const trocas = [proxima?.value, doDia.das, doDia.ate, '24:00'].filter(Boolean).map((marco) => momentoDe(marco, agora) - agora);
-  proximaTroca = setTimeout(desenharHoras, Math.min(...trocas.filter((falta) => falta >= 0)) + 1);
+  const amanha = new Date(agora);
+  amanha.setDate(amanha.getDate() + 1);
+  amanha.setHours(0, 0, 0, 0);
+  const marcos = [proxima?.value, doDia.das, doDia.ate].filter(Boolean).map((marco) => momentoDe(marco, agora));
+  const faltam = [...marcos, amanha].map((marco) => marco - agora).filter((falta) => falta >= 0);
+  proximaTroca = setTimeout(desenharHoras, Math.min(...faltam) + 1);
 }
 
 // O celular dorme e o relógio da página para: ao voltar, ou ao tocar no campo, confere de novo.
@@ -76,7 +80,7 @@ function desenharRecado() {
 let espera;
 function mexeu() {
   clearTimeout(espera);
-  espera = setTimeout(() => { parado = true; desenharRecado(); }, regras.segundosParado * 1000);
+  espera = setTimeout(() => { parado = true; desenharRecado(); }, regras.milissegundosParado);
   if (!parado) return;
   parado = false;
   desenharRecado();

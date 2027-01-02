@@ -32,7 +32,7 @@ Usa só o Node.js, da versão 20 em diante. Não há nada para instalar, e tudo 
 Na pasta `dados`, o que cada arquivo guarda:
 
 - `dados/cardapio.json`: os produtos, cada um com o nome, o tipo, o preço em centavos, quantos restam e, no que vai ao forno, a hora da fornada.
-- `dados/pagina.json`: as regras do cardápio na página: com menos de quantos aparece o aviso de que resta pouco, até que horas é manhã, qual produto vem primeiro de manhã, abaixo de que preço vem a marca “baratinho”, acima de que total o café é por conta da casa, depois de quantos segundos parada a página pergunta “Ainda está aí?” e em quantos milissegundos o total conta de zero até o valor.
+- `dados/pagina.json`: as regras do cardápio na página: com menos de quantos aparece o aviso de que resta pouco, até que horas é manhã, qual produto vem primeiro de manhã, abaixo de que preço vem a marca “baratinho”, acima de que total o café é por conta da casa, depois de quantos milissegundos parada a página pergunta “Ainda está aí?” e em quantos o total conta de zero até o valor.
 - `dados/retirada.json`: a hora de abrir e a de fechar, o intervalo entre as horas de retirar, o que muda em cada dia da semana e quantos pedidos inventados cada hora já tem.
 - `dados/sabados.csv`: as vendas inventadas de seis sábados, uma linha por produto em cada sábado: quantos foram assados, quantos foram vendidos e a que horas acabou, se acabou.
 

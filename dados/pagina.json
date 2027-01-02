@@ -4,6 +4,6 @@
   "primeiroDeManha": "cafe-coado",
   "baratinhoAbaixoDe": 500,
   "cafeAcimaDe": 5000,
-  "segundosParado": 60,
+  "milissegundosParado": 60000,
   "milissegundosDaContagem": 500
 }
