@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, convidar, dizerHorario, dizerPedidos, dizerVolta, estaAberta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -77,26 +77,26 @@ test('retira-se das 6h às 11h, de meia em meia hora: onze horas', async () => {
 
 test('o horário no alto diz das 6h às 11h, e segue os dados', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
-  assert.equal(dizerHorario(retirada), 'aberta das 6h às 11h');
-  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }), 'aberta das 7h30 às 10h');
+  assert.equal(dizerHorario(retirada, new Date(2026, 0, 7, 12)), 'das 6h às 11h · fechado');
+  assert.equal(dizerHorario({ das: '7:30', ate: '10:00' }, new Date(2026, 0, 7, 8)), 'das 7h30 às 10h · aberto agora');
 });
 
 test('cada dia da semana tem o horário do README, no alto e nas horas de retirada', async () => {
   const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
   const semana = [
     ['domingo', 'hoje não abre', undefined, 0],
-    ['segunda', 'aberta das 7h às 11h', '7:00', 9],
-    ['terça', 'aberta das 7h às 11h', '7:00', 9],
-    ['quarta', 'aberta das 6h às 11h', '6:00', 11],
-    ['quinta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sexta', 'aberta das 7h às 11h', '7:00', 9],
-    ['sábado', 'aberta das 6h às 11h', '6:00', 11],
+    ['segunda', 'das 7h às 11h · aberto agora', '7:00', 9],
+    ['terça', 'das 7h às 11h · aberto agora', '7:00', 9],
+    ['quarta', 'das 6h às 11h · aberto agora', '6:00', 11],
+    ['quinta', 'das 7h às 11h · aberto agora', '7:00', 9],
+    ['sexta', 'das 7h às 11h · aberto agora', '7:00', 9],
+    ['sábado', 'das 6h às 11h · aberto agora', '6:00', 11],
   ];
   semana.forEach(([dia, horario, primeira, quantas], indice) => {
     // 4 de janeiro de 2026 é domingo.
-    const doDia = retiradaDoDia(retirada, new Date(2026, 0, 4 + indice, 12));
+    const doDia = retiradaDoDia(retirada, new Date(2026, 0, 4 + indice, 10));
     const horas = horasDeRetirada(doDia);
-    assert.equal(dizerHorario(doDia), horario, dia);
+    assert.equal(dizerHorario(doDia, new Date(2026, 0, 4 + indice, 10)), horario, dia);
     assert.equal(horas[0], primeira, dia);
     assert.equal(horas.length, quantas, dia);
     assert.equal(horas.at(-1), quantas ? '11:00' : undefined, dia);
@@ -189,4 +189,28 @@ test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e n
   assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
   assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
   assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
+
+test('aberta da hora de abrir até a de fechar, e nunca no dia fechado', () => {
+  const as = (hora, minuto) => estaAberta({ das: '6:00', ate: '11:00' }, new Date(2026, 0, 7, hora, minuto));
+  assert.deepEqual([as(5, 59), as(6, 0), as(10, 59), as(11, 0)], [false, true, true, false]);
+  assert.equal(estaAberta({ das: '6:00', ate: '11:00', fechada: true }, new Date(2026, 0, 4, 8)), false);
+});
+
+test('o convite do rodapé diz o próximo dia em que a padaria abre, com a hora daquele dia', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  const as7 = 'Volte amanhã, a partir das 7h';
+  const as6 = 'Volte amanhã, a partir das 6h';
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((indice) => convidar(retirada, new Date(2026, 0, 4 + indice, 12)));
+  assert.deepEqual(semana, [as7, as7, as6, as7, as7, as6, 'Volte segunda, a partir das 7h']);
+});
+
+test('o café é de quem passa do limite, e não de quem chega nele', () => {
+  assert.equal(ganhaCafe(5000, 5000), false);
+  assert.equal(ganhaCafe(5001, 5000), true);
+});
+
+test('o total conta de zero até o valor, em centavos inteiros, e acaba no valor exato', () => {
+  assert.deepEqual([0, 250, 500, 900].map((passados) => contarAte(1375, passados, 500)), [0, 688, 1375, 1375]);
+  assert.equal(contarAte(1375, -3, 500), 0);
 });

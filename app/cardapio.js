@@ -43,10 +43,16 @@ export function porPreco(cardapio, ordem) {
   return [...cardapio].sort((a, b) => sentido * (a.centavos - b.centavos) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada.
+// O limite, em centavos, vem de dados/pagina.json. O que custa o próprio limite já não é baratinho.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
+// O que se lê embaixo do nome. Com pouco no balcão, o aviso entra no lugar da fornada; no baratinho, a marca entra no lugar dela.
 // Só o que vai ao forno tem fornada; bebida não tem.
-export function detalhar(item, avisarComMenosDe) {
+export function detalhar(item, avisarComMenosDe, baratinhoAbaixoDe) {
   if (item.restam < avisarComMenosDe) return item.restam === 1 ? 'só resta 1' : `só restam ${item.restam}`;
+  if (baratinho(item, baratinhoAbaixoDe)) return '';
   return item.fornada ? `fornada a partir das ${dizerHora(item.fornada)}` : '';
 }
 
