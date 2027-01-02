@@ -27,7 +27,7 @@ li button:enabled:hover { background: color-mix(in srgb, var(--crosta) 9%, trans
 .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li .menos { flex: none; display: block; width: 2.75rem; padding: 0; border-left: 1px solid var(--linha); color: var(--crosta); font-size: 1.25rem; text-align: center; }
 .preco { color: var(--crosta); font-variant-numeric: tabular-nums; font-weight: 600; }
-.preco small { margin-right: .4rem; color: var(--suave); font-size: .8125rem; font-weight: 400; }
+.preco small { margin-right: .15rem; color: var(--suave); font-size: .8125rem; font-weight: 400; }
 .detalhe { grid-column: 1 / -1; color: var(--suave); font-size: .8125rem; }
 .pedido { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem .9rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: .75rem; }
 .pedido #itens { flex: 1; color: var(--suave); font-size: .875rem; line-height: 1.2; }

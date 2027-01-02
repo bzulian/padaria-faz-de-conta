@@ -5,5 +5,5 @@
   "baratinhoAbaixoDe": 500,
   "cafePorNossaContaAcimaDe": 5000,
   "contarOTotalEmMilesimos": 500,
-  "perguntarDepoisDeSegundos": 60
+  "perguntarDepoisDeMilesimos": 60000
 }

@@ -55,8 +55,9 @@ function desenharHoras() {
   // Depois da última hora, ou no dia fechado, não há o que escolher, e a folha sai sem ela.
   hora.required = Boolean(proxima);
   clearTimeout(proximaTroca);
-  const trocas = [doDia.das, doDia.ate, '24:00', ...horas.map((opcao) => opcao.value)]
-    .map((troca) => momentoDe(troca, agora) - agora)
+  const meiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  const trocas = [meiaNoite, ...[doDia.das, doDia.ate, ...horas.map((opcao) => opcao.value)].map((troca) => momentoDe(troca, agora))]
+    .map((troca) => troca - agora)
     .filter((falta) => falta >= 0);
   proximaTroca = setTimeout(desenharHoras, Math.min(...trocas) + 1);
 }
@@ -102,7 +103,7 @@ function mexeu() {
   espera = setTimeout(() => {
     parado = true;
     desenharRecado();
-  }, regras.perguntarDepoisDeSegundos * 1000);
+  }, regras.perguntarDepoisDeMilesimos);
 }
 for (const sinal of ['pointerdown', 'pointermove', 'keydown', 'input', 'scroll', 'visibilitychange']) {
   document.addEventListener(sinal, mexeu, { passive: true });
@@ -160,7 +161,7 @@ function desenharItem(item) {
   if (baratinho(item, regras.baratinhoAbaixoDe)) {
     const marca = document.createElement('small');
     marca.textContent = 'baratinho';
-    preco.prepend(marca);
+    preco.prepend(marca, ' ');
   }
   botao.append(nome, preco, detalhe);
   botao.addEventListener('click', () => {
