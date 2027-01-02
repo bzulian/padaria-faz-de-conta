@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { adicionar, contar, dizerHorario, dizerPedidos, dizerVolta, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
+import { adicionar, contar, contarAte, dizerAgora, dizerConvite, dizerHorario, dizerPedidos, dizerVolta, ganhaCafe, horasDeRetirada, jaPassou, listar, momentoDe, montarFolha, retiradaDoDia, somar, somarDia, tirar } from '../app/pedido.js';
 
 const cardapio = [
   { id: 'pao', nome: 'Pão', centavos: 120, restam: 2 },
@@ -189,4 +189,40 @@ test('o que não existe no cardápio é recusado ao pôr no pedido, na lista e n
   assert.throws(() => adicionar({}, cardapio, 'sonho'), /Não existe no cardápio: sonho/);
   assert.throws(() => listar({ sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
   assert.throws(() => somar({ pao: 1, sonho: 1 }, cardapio), /Não existe no cardápio: sonho/);
+});
+
+test('o café é por nossa conta acima de R$ 50, e não em R$ 50 certos', async () => {
+  const { cafeAcimaDe } = JSON.parse(await readFile(new URL('../dados/pagina.json', import.meta.url), 'utf8'));
+  assert.equal(ganhaCafe(5000, cafeAcimaDe), false);
+  assert.equal(ganhaCafe(5001, cafeAcimaDe), true);
+});
+
+test('o total conta de zero até o valor, em centavos inteiros, e para no valor', () => {
+  assert.deepEqual([0, 250, 333, 500, 900].map((passou) => contarAte(1055, passou, 500)), [0, 528, 703, 1055, 1055]);
+  assert.equal(contarAte(0, 250, 500), 0);
+});
+
+test('aberto agora vai da hora de abrir à de fechar, e o dia fechado é sempre fechado', () => {
+  const quarta = { das: '6:00', ate: '11:00' };
+  const as = (...hora) => new Date(2026, 0, 7, ...hora);
+  assert.equal(dizerAgora(quarta, as(5, 59, 59)), 'fechado');
+  assert.equal(dizerAgora(quarta, as(6)), 'aberto agora');
+  assert.equal(dizerAgora(quarta, as(11)), 'aberto agora');
+  assert.equal(dizerAgora(quarta, as(11, 0, 1)), 'fechado');
+  assert.equal(dizerAgora({ ...quarta, fechada: true }, as(8)), 'fechado');
+});
+
+test('o rodapé convida para o próximo dia aberto, com a hora de abrir daquele dia', async () => {
+  const retirada = JSON.parse(await readFile(new URL('../dados/retirada.json', import.meta.url), 'utf8'));
+  // 4 de janeiro de 2026 é um domingo.
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((indice) => dizerConvite(retirada, new Date(2026, 0, 4 + indice, 12)));
+  assert.deepEqual(semana, [
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 6h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 7h',
+    'Volte amanhã, a partir das 6h',
+    'Volte segunda, a partir das 7h',
+  ]);
 });

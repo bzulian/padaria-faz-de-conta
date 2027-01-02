@@ -17,6 +17,7 @@
     <ul id="lista" aria-label="Cardápio"></ul>
     <ul id="folha" aria-label="Folha do pedido"></ul>
     <section class="pedido" aria-label="Pedido" aria-live="polite">
+      <p id="cafe" hidden>Café por nossa conta</p>
       <span id="itens"></span>
       <strong id="total"></strong>
       <button type="button" id="imprimir">Imprimir</button>
@@ -26,10 +27,13 @@
       </div>
     </section>
     <footer>
-      <p>Volte sempre</p>
+      <p id="convite"></p>
       <p>Rua do Faz de Conta, 0<span id="ano"></span></p>
     </footer>
   </main>
+  <div role="status">
+    <p id="parado" hidden>Ainda está aí? <button type="button">Estou aqui</button></p>
+  </div>
   <script type="module" src="app/pagina.js"></script>
 </body>
 </html>

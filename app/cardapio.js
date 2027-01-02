@@ -14,6 +14,11 @@ export function acabou(item) {
   return item.restam === 0;
 }
 
+// O barato ganha uma marca: custa menos que o limite, e o limite já não conta.
+export function baratinho(item, abaixoDe) {
+  return item.centavos < abaixoDe;
+}
+
 // O que acabou vai para o fim; dentro de cada parte, a ordem continua a mesma.
 export function acabouNoFim(cardapio) {
   return [...cardapio.filter((item) => !acabou(item)), ...cardapio.filter(acabou)];

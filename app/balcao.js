@@ -1,8 +1,9 @@
 // A página do balcão: os pedidos feitos hoje neste aparelho, e um toque para imprimir todos.
 import { formatarPreco } from './cardapio.js';
 import { lerPedidos, mudouPedidos, podeGuardar } from './lembrar.js';
-import { somarDia } from './pedido.js';
+import { dizerConvite, somarDia } from './pedido.js';
 
+const retirada = await (await fetch('dados/retirada.json')).json();
 const quantos = document.querySelector('#quantos');
 const todos = document.querySelector('#todos');
 const feitos = document.querySelector('#feitos');
@@ -24,6 +25,7 @@ function desenharFeito({ linhas, total }) {
   const feito = modelo.content.cloneNode(true);
   feito.querySelector('ul').append(...linhas.map(desenharLinha));
   feito.querySelector('strong').textContent = total;
+  feito.querySelector('.convite').textContent = dizerConvite(retirada, new Date());
   feito.querySelector('.ano').textContent = ` · ${new Date().getFullYear()}`;
   return feito;
 }
