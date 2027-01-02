@@ -73,6 +73,6 @@ Na sexta também, às 7h.
 
 No alto da página, o dia da semana vem sem “-feira”: segunda, terça, quarta, quinta, sexta.
 
-No alto da página, depois do dia, vem “das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”, e depois “aberto agora” ou “fechado”.
+No alto da página, depois do dia, vem “das 6h às 11h” ou “hoje não abre”, sem a palavra “horário”, e depois do horário “aberto agora” ou “fechado”.
 
 No cardápio, quando resta pouco, o aviso diz “só restam 9”, e, quando é um, “só resta 1”.

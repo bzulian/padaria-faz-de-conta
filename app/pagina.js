@@ -46,7 +46,8 @@ function desenharDia(agora) {
 function desenharHoras() {
   const agora = new Date();
   desenharDia(agora);
-  document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia)} · ${dizerSeAbriu(doDia, agora)}`;
+  // No dia em que não abre, o horário já diz tudo.
+  document.querySelector('#horario').textContent = ` · ${dizerHorario(doDia)}${doDia.fechada ? '' : ` · ${dizerSeAbriu(doDia, agora)}`}`;
   for (const opcao of horas) opcao.disabled = jaPassou(opcao.value, agora);
   if (hora.selectedOptions[0].disabled) hora.value = '';
   const proxima = horas.find((opcao) => !opcao.disabled);
@@ -158,8 +159,8 @@ function desenharItem(item) {
   const detalhe = document.createElement('span');
   detalhe.className = 'detalhe';
   const quantidade = pedido[item.id] ?? 0;
-  // A marca entra no lugar da fornada; a quantidade e o aviso de que resta pouco continuam ao lado dela.
-  const barato = baratinho(item, regras.baratinhoAbaixoDe);
+  // A marca entra no lugar da fornada, e dá o lugar à quantidade. O aviso de que resta pouco continua ao lado dela.
+  const barato = !quantidade && baratinho(item, regras.baratinhoAbaixoDe);
   detalhe.textContent = quantidade ? `${quantidade} no pedido` : detalhar(barato ? { ...item, fornada: undefined } : item, regras.avisarComMenosDe);
   if (barato) {
     const marca = document.createElement('span');
